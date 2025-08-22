@@ -4,11 +4,14 @@ import { testApiConnection } from './services/claudeApi';
 import RecipeForm from './components/recipe/RecipeForm';
 import RecipeDisplay from './components/recipe/RecipeDisplay';
 import LoadingSpinner from './components/common/LoadingSpinner';
+import MealPlanner from './components/meal-planning/MealPlanner';
+import NutritionSummary from './components/meal-planning/NutritionSummary';
+import ShoppingList from './components/shopping/ShoppingList';
 
 function AppContent() {
   const { state, dispatch } = useApp();
   const [apiStatus, setApiStatus] = useState(null);
-  const [currentView, setCurrentView] = useState('home'); // 'home', 'generate', 'recipes'
+  const [currentView, setCurrentView] = useState('home'); // 'home', 'generate', 'recipes', 'meal-plan', 'nutrition', 'shopping'
 
   const handleTestApi = async () => {
     dispatch({ type: 'SET_LOADING', payload: true });
@@ -75,6 +78,63 @@ function AppContent() {
       );
     }
 
+    if (currentView === 'meal-plan') {
+      return (
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-8">
+            <button
+              onClick={() => setCurrentView('home')}
+              className="text-primary-600 hover:text-primary-700 font-medium mb-4 flex items-center"
+            >
+              ← Back to Home
+            </button>
+          </div>
+          <MealPlanner />
+        </div>
+      );
+    }
+
+    if (currentView === 'nutrition') {
+      const currentWeek = (() => {
+        const now = new Date();
+        const sunday = new Date(now);
+        sunday.setDate(now.getDate() - now.getDay());
+        sunday.setHours(0, 0, 0, 0);
+        return sunday;
+      })();
+
+      return (
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-8">
+            <button
+              onClick={() => setCurrentView('home')}
+              className="text-primary-600 hover:text-primary-700 font-medium mb-4 flex items-center"
+            >
+              ← Back to Home
+            </button>
+            <h1 className="text-3xl font-bold text-gray-800">Nutrition Overview</h1>
+          </div>
+          <NutritionSummary weekStart={currentWeek} />
+        </div>
+      );
+    }
+
+    if (currentView === 'shopping') {
+      return (
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-8">
+            <button
+              onClick={() => setCurrentView('home')}
+              className="text-primary-600 hover:text-primary-700 font-medium mb-4 flex items-center"
+            >
+              ← Back to Home
+            </button>
+          </div>
+          <ShoppingList />
+        </div>
+      );
+    }
+
     // Home view
     return (
       <div className="max-w-4xl mx-auto">
@@ -88,7 +148,7 @@ function AppContent() {
         </header>
 
         {/* Main Action Buttons */}
-        <div className="grid md:grid-cols-2 gap-6 mb-12">
+        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6 mb-8">
           <button
             onClick={() => setCurrentView('generate')}
             className="bg-primary-600 hover:bg-primary-700 text-white rounded-lg p-8 text-left transition-colors shadow-lg hover:shadow-xl"
@@ -112,6 +172,59 @@ function AppContent() {
             {state.recipes.length > 0 && (
               <div className="mt-4 text-sm bg-secondary-500 rounded-full px-3 py-1 inline-block">
                 {state.recipes.length} recipe{state.recipes.length !== 1 ? 's' : ''}
+              </div>
+            )}
+          </button>
+        </div>
+
+        {/* Meal Planning Actions */}
+        <div className="grid md:grid-cols-3 gap-6 mb-12">
+          <button
+            onClick={() => setCurrentView('meal-plan')}
+            className="bg-green-600 hover:bg-green-700 text-white rounded-lg p-8 text-left transition-colors shadow-lg hover:shadow-xl"
+          >
+            <div className="text-4xl mb-4">📅</div>
+            <h2 className="text-2xl font-bold mb-2">Meal Planning</h2>
+            <p className="text-green-100">
+              Drag and drop recipes to plan your weekly meals with our interactive calendar
+            </p>
+            {Object.keys(state.mealPlan.meals).length > 0 && (
+              <div className="mt-4 text-sm bg-green-500 rounded-full px-3 py-1 inline-block">
+                {Object.values(state.mealPlan.meals).reduce((total, dayMeals) => {
+                  return total + Object.values(dayMeals).filter(meal => meal !== null).length;
+                }, 0)} meals planned
+              </div>
+            )}
+          </button>
+
+          <button
+            onClick={() => setCurrentView('nutrition')}
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg p-8 text-left transition-colors shadow-lg hover:shadow-xl"
+          >
+            <div className="text-4xl mb-4">📊</div>
+            <h2 className="text-2xl font-bold mb-2">Nutrition Overview</h2>
+            <p className="text-blue-100">
+              Track your weekly nutrition goals and see detailed breakdown of your planned meals
+            </p>
+            {Object.keys(state.mealPlan.meals).length > 0 && (
+              <div className="mt-4 text-sm bg-blue-500 rounded-full px-3 py-1 inline-block">
+                Weekly tracking available
+              </div>
+            )}
+          </button>
+
+          <button
+            onClick={() => setCurrentView('shopping')}
+            className="bg-purple-600 hover:bg-purple-700 text-white rounded-lg p-8 text-left transition-colors shadow-lg hover:shadow-xl"
+          >
+            <div className="text-4xl mb-4">🛒</div>
+            <h2 className="text-2xl font-bold mb-2">Shopping List</h2>
+            <p className="text-purple-100">
+              Generate organized shopping lists from your recipes and meal plans
+            </p>
+            {state.shoppingList.items.length > 0 && (
+              <div className="mt-4 text-sm bg-purple-500 rounded-full px-3 py-1 inline-block">
+                {state.shoppingList.items.length} item{state.shoppingList.items.length !== 1 ? 's' : ''}
               </div>
             )}
           </button>
@@ -168,23 +281,23 @@ function AppContent() {
             <div className="text-3xl mb-3">🥘</div>
             <h3 className="font-semibold text-gray-800 mb-2">Recipe Generation</h3>
             <p className="text-sm text-gray-600">
-              Enter ingredients and get AI-generated recipes with nutritional info
+              AI-powered recipe creation with custom preferences and nutritional info
             </p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6 text-center opacity-50">
+          <div className="bg-white rounded-lg shadow-md p-6 text-center">
             <div className="text-3xl mb-3">📅</div>
             <h3 className="font-semibold text-gray-800 mb-2">Meal Planning</h3>
             <p className="text-sm text-gray-600">
-              Coming in Phase 3 - Plan your week with drag-and-drop scheduling
+              Drag-and-drop weekly meal planning with nutrition tracking
             </p>
           </div>
 
-          <div className="bg-white rounded-lg shadow-md p-6 text-center opacity-50">
+          <div className="bg-white rounded-lg shadow-md p-6 text-center">
             <div className="text-3xl mb-3">🛒</div>
             <h3 className="font-semibold text-gray-800 mb-2">Shopping Lists</h3>
             <p className="text-sm text-gray-600">
-              Coming in Phase 4 - Auto-generate organized shopping lists
+              Auto-generate organized shopping lists from recipes and meal plans
             </p>
           </div>
         </div>
@@ -200,11 +313,15 @@ function AppContent() {
               </div>
               <div className="flex justify-between items-center">
                 <span>Phase 2: Recipe Generation</span>
-                <span className="text-blue-600 font-medium">🔄 In Progress</span>
+                <span className="text-green-600 font-medium">✅ Complete</span>
               </div>
-              <div className="flex justify-between items-center text-gray-500">
+              <div className="flex justify-between items-center">
                 <span>Phase 3: Meal Planning</span>
-                <span>⏳ Coming Soon</span>
+                <span className="text-green-600 font-medium">✅ Complete</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span>Phase 4: Shopping Lists</span>
+                <span className="text-green-600 font-medium">✅ Complete</span>
               </div>
             </div>
           </div>

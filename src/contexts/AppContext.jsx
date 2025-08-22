@@ -132,18 +132,40 @@ const appReducer = (state, action) => {
     
     // Shopping List Actions
     case 'GENERATE_SHOPPING_LIST':
-      const ingredients = action.payload;
-      const categorizedItems = ingredients.map(ingredient => ({
-        id: Date.now() + Math.random(),
-        ...ingredient,
-        checked: false
-      }));
+      const { consolidateIngredients } = action.payload;
+      const consolidatedItems = consolidateIngredients ? consolidateIngredients(action.payload.ingredients) : action.payload.ingredients;
       
       return {
         ...state,
         shoppingList: {
           ...state.shoppingList,
-          items: categorizedItems
+          items: consolidatedItems
+        }
+      };
+
+    case 'GENERATE_SHOPPING_LIST_FROM_MEAL_PLAN':
+      const { extractIngredientsFromMealPlan, consolidateIngredients: consolidate } = action.payload;
+      const mealPlanIngredients = extractIngredientsFromMealPlan(state.mealPlan);
+      const consolidatedMealIngredients = consolidate(mealPlanIngredients);
+      
+      return {
+        ...state,
+        shoppingList: {
+          ...state.shoppingList,
+          items: consolidatedMealIngredients
+        }
+      };
+
+    case 'GENERATE_SHOPPING_LIST_FROM_RECIPES':
+      const { recipes, extractIngredientsFromRecipes, consolidateIngredients: consolidateRecipes } = action.payload;
+      const recipeIngredients = extractIngredientsFromRecipes(recipes);
+      const consolidatedRecipeIngredients = consolidateRecipes(recipeIngredients);
+      
+      return {
+        ...state,
+        shoppingList: {
+          ...state.shoppingList,
+          items: consolidatedRecipeIngredients
         }
       };
     
@@ -179,6 +201,26 @@ const appReducer = (state, action) => {
         shoppingList: {
           ...state.shoppingList,
           items: state.shoppingList.items.filter(item => item.id !== action.payload)
+        }
+      };
+
+    case 'CLEAR_SHOPPING_LIST':
+      return {
+        ...state,
+        shoppingList: {
+          ...state.shoppingList,
+          items: []
+        }
+      };
+
+    case 'UPDATE_SHOPPING_ITEM':
+      return {
+        ...state,
+        shoppingList: {
+          ...state.shoppingList,
+          items: state.shoppingList.items.map(item =>
+            item.id === action.payload.id ? { ...item, ...action.payload.updates } : item
+          )
         }
       };
     

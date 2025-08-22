@@ -1,0 +1,3870 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+The content has been processed where content has been compressed (code blocks are separated by ⋮---- delimiter).
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+4. Repository files, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: **/*.min.js, **/*.min.css, **/*.svg, src/scripts/libs/**, vendor/**, **/*.lock
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Content has been compressed - code blocks are separated by ⋮---- delimiter
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+<additional_info>
+
+</additional_info>
+
+</file_summary>
+
+<directory_structure>
+.claude/
+  settings.local.json
+cookbook-processor/
+  src/
+    pdfProcessor.js
+    processBooks.js
+    safePdfProcessor.js
+    server.js
+    testSetup.js
+    vectorStore.js
+  .env.example
+  package.json
+  README.md
+src/
+  components/
+    common/
+      LoadingSpinner.jsx
+    meal-planning/
+      DraggableRecipeCard.jsx
+      MealPlanner.jsx
+      MealSlot.jsx
+      NutritionSummary.jsx
+      WeeklyCalendar.jsx
+    recipe/
+      RecipeCard.jsx
+      RecipeDisplay.jsx
+      RecipeForm.jsx
+  contexts/
+    AppContext.jsx
+  services/
+    claudeApi.js
+    cookbookApi.js
+  App.css
+  App.jsx
+  index.css
+  main.jsx
+.gitignore
+claude_changelog.md
+COOKBOOK_SETUP.md
+eslint.config.js
+index.html
+LICENSE
+package.json
+postcss.config.js
+process-cookbooks.sh
+README.md
+setup-cookbook.sh
+start-cookbook-services.sh
+stop-cookbook-services.sh
+STUDY_GUIDE.md
+tailwind.config.js
+vite.config.js
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".claude/settings.local.json">
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm create:*)",
+      "Bash(cp:*)",
+      "Bash(rm:*)",
+      "Bash(npm install)",
+      "Bash(npm install:*)",
+      "Bash(npx tailwindcss init:*)",
+      "Bash(mkdir:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npm run build:*)",
+      "Bash(timeout 5 npm run dev)",
+      "Bash(true)",
+      "Bash(git add:*)"
+    ],
+    "deny": []
+  }
+}
+</file>
+
+<file path="cookbook-processor/src/pdfProcessor.js">
+class PDFProcessor {
+⋮----
+this.tokenizer = new natural.WordTokenizer();
+⋮----
+/**
+   * Extract text from PDF file
+   */
+async extractTextFromPDF(filePath) {
+⋮----
+const dataBuffer = await fs.readFile(filePath);
+const data = await pdf(dataBuffer);
+⋮----
+fileName: path.basename(filePath, '.pdf')
+⋮----
+console.error(`Error processing PDF ${filePath}:`, error);
+⋮----
+/**
+   * Clean and normalize text
+   */
+cleanText(text) {
+⋮----
+.replace(/\s+/g, ' ') // Multiple spaces to single space
+.replace(/\n+/g, '\n') // Multiple newlines to single newline
+.replace(/[^\w\s\n.,;:()\-\/°'"]/g, '') // Remove special chars except common punctuation
+.trim();
+⋮----
+/**
+   * Extract recipe-like sections from text
+   */
+extractRecipeSections(text, fileName) {
+⋮----
+// Split text into potential recipe sections
+// Look for patterns like "Recipe Name" followed by ingredients and instructions
+const sections = this.splitIntoSections(text);
+⋮----
+const recipe = this.parseRecipeSection(section, fileName);
+if (recipe && this.isValidRecipe(recipe)) {
+recipes.push(recipe);
+⋮----
+/**
+   * Split text into logical sections
+   */
+splitIntoSections(text) {
+⋮----
+// Split by common recipe delimiters
+⋮----
+/\n\s*\n\s*([A-Z][^.\n]{10,60})\s*\n/g, // Title-like lines
+⋮----
+/\n\s*\d+\.\s*([A-Z][^.\n]{10,60})\s*\n/g // Numbered recipes
+⋮----
+const parts = section.split(delimiter);
+newSections.push(...parts.filter(part => part.trim().length > 100));
+⋮----
+return currentSections.filter(section => section.trim().length > 200);
+⋮----
+/**
+   * Parse a text section into recipe components
+   */
+parseRecipeSection(text, fileName) {
+const lines = text.split('\n').map(line => line.trim()).filter(line => line.length > 0);
+⋮----
+// Extract title (usually first meaningful line)
+const title = this.extractTitle(lines);
+⋮----
+// Extract ingredients
+const ingredients = this.extractIngredients(text);
+⋮----
+// Extract instructions
+const instructions = this.extractInstructions(text);
+⋮----
+// Extract metadata
+const metadata = this.extractMetadata(text);
+⋮----
+fullText: text.substring(0, 2000), // First 2000 chars for context
+tags: this.extractTags(text)
+⋮----
+/**
+   * Extract recipe title from lines
+   */
+extractTitle(lines) {
+for (const line of lines.slice(0, 5)) {
+// Look for title-like patterns
+⋮----
+/^[A-Z]/.test(line) &&
+!/^\d/.test(line) &&
+!this.isIngredientLine(line)) {
+⋮----
+/**
+   * Extract ingredients using NLP and patterns
+   */
+extractIngredients(text) {
+⋮----
+const lines = text.split('\n');
+⋮----
+const lowerLine = line.toLowerCase().trim();
+⋮----
+// Check if we're entering ingredient section
+if (ingredientKeywords.some(keyword => lowerLine.includes(keyword))) {
+⋮----
+// Check if we're leaving ingredient section
+if (instructionKeywords.some(keyword => lowerLine.includes(keyword))) {
+⋮----
+// Extract ingredient if in section or matches pattern
+if (inIngredientSection || this.isIngredientLine(line)) {
+const ingredient = this.parseIngredientLine(line);
+⋮----
+ingredients.push(ingredient);
+⋮----
+/**
+   * Check if line looks like an ingredient
+   */
+isIngredientLine(line) {
+const trimmed = line.trim();
+⋮----
+// Common ingredient patterns
+⋮----
+return patterns.some(pattern => pattern.test(trimmed.toLowerCase()));
+⋮----
+/**
+   * Parse individual ingredient line
+   */
+parseIngredientLine(line) {
+const trimmed = line.trim().replace(/^[•\-\*]\s*/, '');
+⋮----
+// Use NLP to extract quantity, unit, and ingredient
+const doc = nlp(trimmed);
+⋮----
+ingredient: this.extractIngredientName(trimmed),
+quantity: this.extractQuantity(trimmed),
+unit: this.extractUnit(trimmed)
+⋮----
+/**
+   * Extract ingredient name from line
+   */
+extractIngredientName(line) {
+// Remove quantities and units, keep the ingredient name
+⋮----
+.replace(/^\d+(?:\/\d+)?\s*/, '') // Remove fractions
+.replace(/^(?:cup|cups|tablespoon|tablespoons|teaspoon|teaspoons|pound|pounds|ounce|ounces|lb|lbs|oz|tsp|tbsp|c\.|t\.|T\.)\s*/, '')
+.replace(/,?\s*(?:chopped|diced|sliced|minced|crushed|ground|fresh|dried|large|small|medium).*$/, '')
+⋮----
+return cleaned || line.trim();
+⋮----
+/**
+   * Extract quantity from ingredient line
+   */
+extractQuantity(line) {
+const quantityMatch = line.match(/^\d+(?:\/\d+)?(?:\s*-\s*\d+(?:\/\d+)?)?/);
+⋮----
+/**
+   * Extract unit from ingredient line
+   */
+extractUnit(line) {
+const unitMatch = line.match(/\b(cup|cups|tablespoon|tablespoons|teaspoon|teaspoons|pound|pounds|ounce|ounces|lb|lbs|oz|tsp|tbsp|c\.|t\.|T\.)\b/i);
+⋮----
+/**
+   * Extract cooking instructions
+   */
+extractInstructions(text) {
+⋮----
+// Check if we're entering instruction section
+⋮----
+// Extract instruction if in section or matches pattern
+if (inInstructionSection && line.trim().length > 20) {
+const instruction = line.trim().replace(/^\d+\.\s*/, '').replace(/^[•\-\*]\s*/, '');
+⋮----
+instructions.push(instruction);
+⋮----
+/**
+   * Extract metadata (cooking time, servings, etc.)
+   */
+extractMetadata(text) {
+⋮----
+// Extract servings
+const servingsMatch = text.match(/(?:serves?|servings?|portions?|people)\s*:?\s*(\d+)/i);
+metadata.servings = servingsMatch ? parseInt(servingsMatch[1]) : null;
+⋮----
+// Extract cooking time
+const cookTimeMatch = text.match(/(?:cook|cooking|bake|baking)\s*(?:time)?\s*:?\s*(\d+)\s*(minutes?|mins?|hours?|hrs?)/i);
+⋮----
+// Extract prep time
+const prepTimeMatch = text.match(/(?:prep|preparation)\s*(?:time)?\s*:?\s*(\d+)\s*(minutes?|mins?|hours?|hrs?)/i);
+⋮----
+// Extract category
+⋮----
+const lowerText = text.toLowerCase();
+metadata.category = categories.find(cat => lowerText.includes(cat)) || null;
+⋮----
+/**
+   * Extract tags/keywords from recipe
+   */
+extractTags(text) {
+⋮----
+// Dietary tags
+⋮----
+tags.push(...dietaryTags.filter(tag => lowerText.includes(tag.replace('-', ' '))));
+⋮----
+// Cooking method tags
+⋮----
+tags.push(...methodTags.filter(tag => lowerText.includes(tag)));
+⋮----
+// Cuisine tags
+⋮----
+tags.push(...cuisineTags.filter(tag => lowerText.includes(tag)));
+⋮----
+return [...new Set(tags)]; // Remove duplicates
+⋮----
+/**
+   * Validate if extracted data looks like a real recipe
+   */
+isValidRecipe(recipe) {
+⋮----
+/**
+   * Create text chunks for vector storage
+   */
+createChunks(recipe, chunkSize = 1000, overlap = 200) {
+⋮----
+const fullText = `${recipe.title}\n\nIngredients:\n${recipe.ingredients.map(ing => ing.raw).join('\n')}\n\nInstructions:\n${recipe.instructions.join('\n')}\n\nSource: ${recipe.source}`;
+⋮----
+// Split into overlapping chunks
+⋮----
+const chunk = fullText.slice(i, i + chunkSize);
+⋮----
+chunks.push({
+id: `${recipe.source}_${recipe.title.replace(/\s/g, '_')}_chunk_${chunks.length}`,
+⋮----
+ingredients: recipe.ingredients.map(ing => ing.ingredient),
+</file>
+
+<file path="cookbook-processor/src/processBooks.js">
+dotenv.config();
+⋮----
+class CookbookProcessor {
+⋮----
+this.pdfProcessor = new PDFProcessor();
+this.safePdfProcessor = new SafePDFProcessor();
+this.vectorStore = new VectorStore();
+⋮----
+this.chunkSize = parseInt(process.env.CHUNK_SIZE) || 1000;
+this.chunkOverlap = parseInt(process.env.CHUNK_OVERLAP) || 200;
+⋮----
+/**
+   * Main processing function
+   */
+async processAllCookbooks() {
+console.log('\n🍳 Starting cookbook processing...\n');
+⋮----
+// Initialize vector store
+await this.vectorStore.initialize();
+⋮----
+// Get all PDF files
+const pdfFiles = await this.findPDFFiles();
+console.log(`Found ${pdfFiles.length} PDF files to process\n`);
+⋮----
+console.log('No PDF files found. Please add cookbook PDFs to the cookbooks/ directory.');
+⋮----
+// Process each PDF
+⋮----
+await this.processSingleCookbook(pdfFile);
+⋮----
+// Print summary
+await this.printSummary();
+⋮----
+console.error('Error processing cookbooks:', error);
+process.exit(1);
+⋮----
+/**
+   * Find all PDF files in the cookbook directory
+   */
+async findPDFFiles() {
+⋮----
+const files = await fs.readdir(this.cookbookPath);
+⋮----
+.filter(file => path.extname(file).toLowerCase() === '.pdf')
+.map(file => path.join(this.cookbookPath, file));
+⋮----
+console.error(`Error reading cookbook directory ${this.cookbookPath}:`, error);
+⋮----
+/**
+   * Process a single cookbook PDF
+   */
+async processSingleCookbook(filePath) {
+const fileName = path.basename(filePath);
+console.log(`📖 Processing: ${fileName}`);
+⋮----
+// Extract text from PDF using safe processor
+console.log('  └─ Extracting text from PDF...');
+const pdfData = await this.safePdfProcessor.extractTextFromPDF(filePath);
+⋮----
+// Clean text
+console.log('  └─ Cleaning and processing text...');
+const cleanedText = this.pdfProcessor.cleanText(pdfData.text);
+⋮----
+// Extract recipes
+console.log('  └─ Extracting recipes...');
+const recipes = this.pdfProcessor.extractRecipeSections(cleanedText, fileName);
+⋮----
+console.log(`  └─ Found ${recipes.length} potential recipes`);
+⋮----
+console.log(`  └─ ⚠️  No recipes found in ${fileName}\n`);
+⋮----
+// Create chunks and add to vector store
+console.log('  └─ Creating vector embeddings...');
+⋮----
+const chunks = this.pdfProcessor.createChunks(recipe, this.chunkSize, this.chunkOverlap);
+allChunks.push(...chunks);
+⋮----
+// Add to vector store
+⋮----
+await this.vectorStore.addRecipeChunks(allChunks);
+⋮----
+console.log(`  └─ ✅ Added ${allChunks.length} chunks to vector store\n`);
+⋮----
+console.error(`  └─ ❌ Error processing ${fileName}:`, error.message);
+console.log('');
+⋮----
+/**
+   * Print processing summary
+   */
+async printSummary() {
+console.log('\n' + '='.repeat(50));
+console.log('📊 PROCESSING SUMMARY');
+console.log('='.repeat(50));
+console.log(`📚 Cookbooks processed: ${this.processedCount}`);
+console.log(`🍳 Recipes extracted: ${this.totalRecipes}`);
+console.log(`📝 Vector chunks created: ${this.totalChunks}`);
+⋮----
+const stats = await this.vectorStore.getStats();
+console.log(`🔍 Vector store: ${stats.totalChunks} total chunks`);
+console.log(`🤖 Embedding model: ${stats.embeddingModel}`);
+⋮----
+console.log('\n✅ Processing complete! Your cookbook knowledge is now available.');
+console.log('\n💡 Next steps:');
+console.log('   1. Start the API server: npm run server');
+console.log('   2. Update your React app to use cookbook context');
+console.log('   3. Test recipe generation with cookbook knowledge');
+⋮----
+/**
+   * Test the vector store with sample queries
+   */
+async testVectorStore() {
+console.log('\n🧪 Testing vector store with sample queries...\n');
+⋮----
+console.log(`Query: "${query}"`);
+⋮----
+const results = await this.vectorStore.searchSimilar(query, 3);
+⋮----
+results.forEach((result, index) => {
+console.log(`  ${index + 1}. ${result.metadata.title || 'Untitled'} (similarity: ${(result.similarity * 100).toFixed(1)}%)`);
+console.log(`     Source: ${result.metadata.source}`);
+⋮----
+console.log('  No results found');
+⋮----
+console.error(`  Error: ${error.message}\n`);
+⋮----
+// Run the processor if called directly
+⋮----
+const processor = new CookbookProcessor();
+⋮----
+// Parse command line arguments
+const args = process.argv.slice(2);
+⋮----
+if (args.includes('--test')) {
+// Just test the vector store
+await processor.vectorStore.initialize();
+await processor.testVectorStore();
+} else if (args.includes('--clear')) {
+// Clear the vector store
+⋮----
+await processor.vectorStore.clearCollection();
+console.log('✅ Vector store cleared');
+⋮----
+// Full processing
+await processor.processAllCookbooks();
+⋮----
+// Optional testing
+if (args.includes('--with-test')) {
+</file>
+
+<file path="cookbook-processor/src/safePdfProcessor.js">
+// Safe PDF parsing that handles the pdf-parse library issues
+class SafePDFProcessor {
+⋮----
+async initialize() {
+⋮----
+// Dynamic import to handle the pdf-parse issue
+⋮----
+console.log('✅ PDF parser initialized successfully');
+⋮----
+console.error('Error initializing PDF parser:', error);
+// Fallback to alternative method
+await this.initializeFallback();
+⋮----
+async initializeFallback() {
+⋮----
+// Try alternative approach
+⋮----
+console.log('✅ PDF parser initialized with fallback method');
+⋮----
+console.error('❌ Failed to initialize PDF parser:', error);
+throw new Error('Cannot initialize PDF parser. Please check pdf-parse installation.');
+⋮----
+/**
+   * Extract text from PDF with error handling
+   */
+async extractTextFromPDF(filePath) {
+⋮----
+await this.initialize();
+⋮----
+throw new Error('PDF parser not initialized');
+⋮----
+console.log(`  📖 Reading PDF: ${path.basename(filePath)}`);
+⋮----
+// Check if file exists
+if (!await fs.pathExists(filePath)) {
+throw new Error(`PDF file not found: ${filePath}`);
+⋮----
+// Check file size
+const stats = await fs.stat(filePath);
+⋮----
+console.log(`  📏 File size: ${fileSizeMB.toFixed(2)} MB`);
+⋮----
+console.warn(`  ⚠️ Large file detected (${fileSizeMB.toFixed(2)} MB). Processing may be slow.`);
+⋮----
+// Read file buffer
+const dataBuffer = await fs.readFile(filePath);
+⋮----
+// Parse PDF
+console.log(`  🔍 Extracting text from PDF...`);
+const data = await this.pdfParse(dataBuffer, {
+// Options to handle various PDF types
+max: 0, // No page limit
+version: 'v1.10.100', // Specify version to avoid issues
+⋮----
+console.log(`  ✅ Extracted ${data.text.length} characters from ${data.numpages} pages`);
+⋮----
+fileName: path.basename(filePath, '.pdf'),
+⋮----
+console.error(`  ❌ Error processing PDF ${filePath}:`, error.message);
+⋮----
+// Try to provide helpful error messages
+if (error.message.includes('Invalid PDF')) {
+throw new Error(`Invalid PDF format: ${path.basename(filePath)}. File may be corrupted or password-protected.`);
+} else if (error.message.includes('ENOENT')) {
+throw new Error(`File not found: ${filePath}`);
+} else if (error.message.includes('EMFILE')) {
+throw new Error('Too many files open. Try processing fewer files at once.');
+⋮----
+throw new Error(`PDF processing failed: ${error.message}`);
+⋮----
+/**
+   * Test PDF processing with a simple check
+   */
+async testPDFProcessing() {
+⋮----
+// Create a minimal test to verify pdf-parse works
+⋮----
+console.log('✅ PDF processor ready for use');
+⋮----
+console.error('❌ PDF processor test failed:', error);
+⋮----
+/**
+   * Get PDF metadata without full text extraction
+   */
+async getPDFInfo(filePath) {
+⋮----
+fileName: path.basename(filePath),
+⋮----
+sizeMB: (stats.size / (1024 * 1024)).toFixed(2),
+⋮----
+/**
+   * Batch process multiple PDFs with progress tracking
+   */
+async batchExtractText(filePaths, options = {}) {
+⋮----
+console.log(`📚 Processing ${filePaths.length} PDF files...`);
+⋮----
+onProgress(i + 1, filePaths.length, path.basename(filePath));
+⋮----
+const result = await this.extractTextFromPDF(filePath);
+results.push(result);
+⋮----
+// Small delay to prevent overwhelming the system
+⋮----
+await new Promise(resolve => setTimeout(resolve, 100));
+⋮----
+errors.push({
+⋮----
+console.error(`  ❌ Failed to process ${path.basename(filePath)}: ${error.message}`);
+</file>
+
+<file path="cookbook-processor/src/server.js">
+dotenv.config();
+⋮----
+const app = express();
+⋮----
+// Middleware
+app.use(cors());
+app.use(express.json());
+⋮----
+// Initialize vector store
+const vectorStore = new VectorStore();
+⋮----
+// Initialize on startup
+async function initializeServer() {
+⋮----
+await vectorStore.initialize();
+⋮----
+console.log('✅ Vector store initialized');
+⋮----
+console.error('❌ Failed to initialize vector store:', error);
+⋮----
+// Health check endpoint
+app.get('/health', (req, res) => {
+res.json({
+⋮----
+timestamp: new Date().toISOString()
+⋮----
+// Get vector store statistics
+app.get('/api/stats', async (req, res) => {
+⋮----
+return res.status(503).json({ error: 'Vector store not initialized' });
+⋮----
+const stats = await vectorStore.getStats();
+res.json(stats);
+⋮----
+console.error('Error getting stats:', error);
+res.status(500).json({ error: error.message });
+⋮----
+// Search for recipes similar to query
+app.post('/api/search', async (req, res) => {
+⋮----
+return res.status(400).json({ error: 'Query is required' });
+⋮----
+const results = await vectorStore.searchSimilar(query, nResults, filters);
+res.json({ results });
+⋮----
+console.error('Error searching:', error);
+⋮----
+// Find recipes by ingredients
+app.post('/api/recipes/by-ingredients', async (req, res) => {
+⋮----
+if (!ingredients || !Array.isArray(ingredients) || ingredients.length === 0) {
+return res.status(400).json({ error: 'Ingredients array is required' });
+⋮----
+const results = await vectorStore.findRecipesByIngredients(ingredients, nResults);
+⋮----
+console.error('Error finding recipes by ingredients:', error);
+⋮----
+// Find recipes by cooking style/cuisine
+app.post('/api/recipes/by-style', async (req, res) => {
+⋮----
+return res.status(400).json({ error: 'Style is required' });
+⋮----
+const results = await vectorStore.findRecipesByStyle(style, nResults);
+⋮----
+console.error('Error finding recipes by style:', error);
+⋮----
+// Get meal plan suggestions
+app.post('/api/meal-plan/suggestions', async (req, res) => {
+⋮----
+return res.status(400).json({ error: 'Meal type is required' });
+⋮----
+const results = await vectorStore.getMealPlanSuggestions(mealType, preferences, nResults);
+⋮----
+console.error('Error getting meal plan suggestions:', error);
+⋮----
+// Get cookbook context for recipe generation
+app.post('/api/context/recipe-generation', async (req, res) => {
+⋮----
+if (!ingredients || !Array.isArray(ingredients)) {
+⋮----
+// Build search query
+let query = `Recipe using ${ingredients.join(', ')}`;
+⋮----
+query += ` ${preferences.dietaryRestrictions.join(' ')}`;
+⋮----
+// Get relevant cookbook context
+const results = await vectorStore.searchSimilar(query, 8);
+⋮----
+// Format context for Claude API
+⋮----
+relevantRecipes: results.map(result => ({
+⋮----
+excerpt: result.text.substring(0, 300) + '...'
+⋮----
+cookingTechniques: this.extractCookingTechniques(results),
+flavorProfiles: this.extractFlavorProfiles(results)
+⋮----
+res.json({ context });
+⋮----
+console.error('Error getting recipe generation context:', error);
+⋮----
+// Helper function to extract cooking techniques from results
+function extractCookingTechniques(results) {
+const techniques = new Set();
+⋮----
+results.forEach(result => {
+const text = result.text.toLowerCase();
+⋮----
+commonTechniques.forEach(technique => {
+if (text.includes(technique)) {
+techniques.add(technique);
+⋮----
+return Array.from(techniques).slice(0, 5);
+⋮----
+// Helper function to extract flavor profiles from results
+function extractFlavorProfiles(results) {
+const flavors = new Set();
+⋮----
+flavorWords.forEach(flavor => {
+if (text.includes(flavor)) {
+flavors.add(flavor);
+⋮----
+return Array.from(flavors).slice(0, 6);
+⋮----
+// Error handling middleware
+app.use((error, req, res, next) => {
+console.error('Unhandled error:', error);
+res.status(500).json({ error: 'Internal server error' });
+⋮----
+// 404 handler
+app.use((req, res) => {
+res.status(404).json({ error: 'Endpoint not found' });
+⋮----
+// Start server
+app.listen(port, async () => {
+console.log(`\n🚀 Cookbook API Server running on port ${port}`);
+console.log(`   Health check: http://localhost:${port}/health`);
+console.log(`   API docs: http://localhost:${port}/api/stats\n`);
+⋮----
+await initializeServer();
+</file>
+
+<file path="cookbook-processor/src/testSetup.js">
+dotenv.config();
+⋮----
+async function testSetup() {
+console.log('🧪 Testing Cookbook Processor Setup');
+console.log('===================================\n');
+⋮----
+// Test 1: Vector Store Connection
+console.log('1. Testing Vector Store Connection...');
+⋮----
+const vectorStore = new VectorStore();
+await vectorStore.initialize();
+const stats = await vectorStore.getStats();
+console.log('   ✅ Vector store connected successfully');
+console.log(`   📊 Collection: ${stats.collectionName}`);
+console.log(`   🔢 Total chunks: ${stats.totalChunks}`);
+⋮----
+console.log('   ❌ Vector store connection failed:', error.message);
+⋮----
+// Test 2: PDF Processor
+console.log('\n2. Testing PDF Processor...');
+⋮----
+const pdfProcessor = new SafePDFProcessor();
+const testResult = await pdfProcessor.testPDFProcessing();
+⋮----
+console.log('   ✅ PDF processor initialized successfully');
+⋮----
+console.log('   ❌ PDF processor test failed');
+⋮----
+console.log('   ❌ PDF processor error:', error.message);
+⋮----
+// Test 3: Cookbook Directory
+console.log('\n3. Checking Cookbook Directory...');
+⋮----
+const exists = await fs.pathExists(cookbookPath);
+⋮----
+await fs.ensureDir(cookbookPath);
+console.log('   ✅ Created cookbooks directory');
+⋮----
+console.log('   ✅ Cookbooks directory exists');
+⋮----
+const files = await fs.readdir(cookbookPath);
+const pdfFiles = files.filter(file => path.extname(file).toLowerCase() === '.pdf');
+⋮----
+console.log('   ⚠️  No PDF files found in cookbooks directory');
+console.log('   📝 Add your cookbook PDFs to: ' + path.resolve(cookbookPath));
+⋮----
+console.log(`   ✅ Found ${pdfFiles.length} PDF file(s):`);
+pdfFiles.forEach(file => {
+console.log(`       📕 ${file}`);
+⋮----
+console.log('   ❌ Error checking cookbook directory:', error.message);
+⋮----
+// Test 4: Environment Configuration
+console.log('\n4. Checking Environment Configuration...');
+⋮----
+Object.entries(requiredEnvVars).forEach(([key, value]) => {
+console.log(`   ${key}: ${value}`);
+⋮----
+console.log('   ✅ OpenAI API key configured (better embeddings)');
+⋮----
+console.log('   ⚠️  OpenAI API key not set (will use basic local embeddings)');
+⋮----
+// Test 5: Dependencies
+console.log('\n5. Testing Node.js Dependencies...');
+⋮----
+console.log(`   ✅ ${dep}`);
+⋮----
+console.log(`   ❌ ${dep} - ${error.message}`);
+⋮----
+// Summary
+console.log('\n' + '='.repeat(40));
+⋮----
+console.log('🎉 All tests passed! Your setup is ready.');
+console.log('\nNext steps:');
+console.log('1. Add PDF cookbooks to: ./cookbooks/');
+console.log('2. Run: npm run process');
+console.log('3. Start API server: npm run server');
+⋮----
+console.log('❌ Some tests failed. Please check the errors above.');
+console.log('\nCommon fixes:');
+console.log('- Make sure Chroma is running: chroma run --host localhost --port 8000');
+console.log('- Check Node.js version compatibility');
+console.log('- Try: npm install to reinstall dependencies');
+⋮----
+console.log('='.repeat(40));
+⋮----
+// Run tests if called directly
+⋮----
+testSetup().catch(console.error);
+</file>
+
+<file path="cookbook-processor/src/vectorStore.js">
+dotenv.config();
+⋮----
+class VectorStore {
+⋮----
+this.client = new ChromaClient({
+⋮----
+// Initialize OpenAI for embeddings (optional - can use local embeddings instead)
+this.openai = process.env.OPENAI_API_KEY ? new OpenAI({
+⋮----
+/**
+   * Initialize the vector store and create collection
+   */
+⋮----
+// Try to get existing collection or create new one
+⋮----
+this.collection = await this.client.getCollection({
+⋮----
+console.log(`Connected to existing collection: ${this.collectionName}`);
+⋮----
+this.collection = await this.client.createCollection({
+⋮----
+created: new Date().toISOString()
+⋮----
+console.log(`Created new collection: ${this.collectionName}`);
+⋮----
+console.error('Failed to initialize vector store:', error);
+⋮----
+/**
+   * Generate embeddings for text
+   */
+async generateEmbeddings(texts) {
+⋮----
+return await this.generateOpenAIEmbeddings(texts);
+⋮----
+return await this.generateLocalEmbeddings(texts);
+⋮----
+/**
+   * Generate embeddings using OpenAI
+   */
+async generateOpenAIEmbeddings(texts) {
+⋮----
+const response = await this.openai.embeddings.create({
+⋮----
+return response.data.map(item => item.embedding);
+⋮----
+console.error('Error generating OpenAI embeddings:', error);
+⋮----
+/**
+   * Generate embeddings locally (basic implementation)
+   * In production, you'd use a proper local embedding model
+   */
+async generateLocalEmbeddings(texts) {
+console.log('Using basic local embeddings (consider upgrading to proper model)');
+⋮----
+// This is a very basic implementation - in production use sentence-transformers or similar
+return texts.map(text => {
+const words = text.toLowerCase().split(/\s+/);
+const embedding = new Array(384).fill(0); // Standard embedding size
+⋮----
+// Simple hash-based embedding (not recommended for production)
+⋮----
+const charCode = word.charCodeAt(j);
+embedding[charCode % 384] += 1 / (i + 1); // Position weighting
+⋮----
+// Normalize
+const magnitude = Math.sqrt(embedding.reduce((sum, val) => sum + val * val, 0));
+return embedding.map(val => magnitude > 0 ? val / magnitude : 0);
+⋮----
+/**
+   * Add recipe chunks to vector store
+   */
+async addRecipeChunks(chunks) {
+⋮----
+throw new Error('Vector store not initialized');
+⋮----
+const texts = chunks.map(chunk => chunk.text);
+const embeddings = await this.generateEmbeddings(texts);
+⋮----
+const ids = chunks.map(chunk => chunk.id);
+const metadatas = chunks.map(chunk => ({
+⋮----
+// Convert arrays to strings for Chroma storage
+ingredients: JSON.stringify(chunk.metadata.ingredients || []),
+tags: JSON.stringify(chunk.metadata.tags || [])
+⋮----
+await this.collection.add({
+⋮----
+console.log(`Added ${chunks.length} recipe chunks to vector store`);
+⋮----
+console.error('Error adding chunks to vector store:', error);
+⋮----
+/**
+   * Search for similar recipes/content
+   */
+async searchSimilar(query, nResults = 5, filters = {}) {
+⋮----
+const queryEmbedding = await this.generateEmbeddings([query]);
+⋮----
+const results = await this.collection.query({
+⋮----
+where: this.buildWhereClause(filters),
+⋮----
+return this.formatSearchResults(results);
+⋮----
+console.error('Error searching vector store:', error);
+⋮----
+/**
+   * Build where clause for filtering
+   */
+buildWhereClause(filters) {
+⋮----
+return Object.keys(where).length > 0 ? where : undefined;
+⋮----
+/**
+   * Format search results for consumption
+   */
+formatSearchResults(results) {
+⋮----
+formatted.push({
+⋮----
+similarity: 1 - results.distances[0][i], // Convert distance to similarity
+⋮----
+// Parse JSON strings back to arrays
+ingredients: JSON.parse(metadata.ingredients || '[]'),
+tags: JSON.parse(metadata.tags || '[]')
+⋮----
+/**
+   * Get collection statistics
+   */
+⋮----
+const count = await this.collection.count();
+⋮----
+console.error('Error getting stats:', error);
+⋮----
+/**
+   * Clear all data from collection
+   */
+async clearCollection() {
+⋮----
+await this.client.deleteCollection({ name: this.collectionName });
+console.log(`Cleared collection: ${this.collectionName}`);
+⋮----
+// Recreate empty collection
+await this.initialize();
+⋮----
+console.error('Error clearing collection:', error);
+⋮----
+/**
+   * Find recipes by ingredients
+   */
+async findRecipesByIngredients(ingredients, nResults = 10) {
+const query = `Recipe using ingredients: ${ingredients.join(', ')}`;
+return await this.searchSimilar(query, nResults);
+⋮----
+/**
+   * Find recipes by cooking method or cuisine
+   */
+async findRecipesByStyle(style, nResults = 10) {
+⋮----
+/**
+   * Get recipe suggestions for meal planning
+   */
+async getMealPlanSuggestions(mealType, preferences = {}, nResults = 5) {
+⋮----
+query += ` with ${preferences.ingredients.join(', ')}`;
+⋮----
+query += ` ${preferences.dietary.join(' ')}`;
+⋮----
+return await this.searchSimilar(query, nResults, {
+category: mealType.toLowerCase()
+</file>
+
+<file path="cookbook-processor/.env.example">
+# OpenAI API Key for embeddings (alternative to local embeddings)
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Chroma DB Configuration
+CHROMA_HOST=localhost
+CHROMA_PORT=8000
+
+# Processing Configuration
+COOKBOOK_PATH=./cookbooks
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+
+# Server Configuration
+PORT=3001
+</file>
+
+<file path="cookbook-processor/package.json">
+{
+  "name": "cookbook-processor",
+  "version": "1.0.0",
+  "description": "PDF cookbook processing and vector storage system",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "process": "node src/processBooks.js",
+    "server": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "chromadb": "^1.8.1",
+    "compromise": "^14.10.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "fs-extra": "^11.2.0",
+    "natural": "^6.10.0",
+    "openai": "^4.28.0",
+    "path": "^0.12.7",
+    "pdf-parse": "^1.1.1",
+    "pdf2pic": "^2.1.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  },
+  "keywords": [
+    "cookbook",
+    "recipe",
+    "vector",
+    "rag",
+    "ai"
+  ],
+  "author": "Smart Recipe Generator",
+  "license": "MIT"
+}
+</file>
+
+<file path="cookbook-processor/README.md">
+# 📚 Cookbook Knowledge Processor
+
+A system to extract recipes and cooking knowledge from PDF cookbooks and create a searchable vector database for AI-powered recipe generation.
+
+## 🏗️ Architecture
+
+```
+PDF Cookbooks → Text Extraction → Recipe Parsing → Vector Embeddings → Searchable Database
+```
+
+## 🚀 Quick Start
+
+### 1. Install Dependencies
+
+```bash
+cd cookbook-processor
+npm install
+```
+
+### 2. Install Chroma Vector Database
+
+```bash
+# Install Chroma
+pip install chromadb
+
+# Start Chroma server (in a separate terminal)
+chroma run --host localhost --port 8000
+```
+
+### 3. Configure Environment
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and add your OpenAI API key (optional - for better embeddings):
+```
+OPENAI_API_KEY=your_openai_api_key_here
+```
+
+### 4. Add Your Cookbooks
+
+Place your PDF cookbooks in the `cookbooks/` directory:
+```bash
+mkdir -p cookbooks
+# Copy your PDF cookbooks here
+```
+
+### 5. Process Cookbooks
+
+```bash
+# Process all PDFs and create vector database
+npm run process
+
+# Or with testing
+npm run process -- --with-test
+```
+
+### 6. Start API Server
+
+```bash
+npm run server
+```
+
+## 📖 Usage
+
+### Processing Commands
+
+```bash
+# Process all cookbooks
+npm run process
+
+# Process and test with sample queries
+npm run process -- --with-test
+
+# Clear vector database
+npm run process -- --clear
+
+# Test existing vector database
+npm run process -- --test
+```
+
+### API Endpoints
+
+The server provides these endpoints:
+
+- `GET /health` - Health check
+- `GET /api/stats` - Vector store statistics
+- `POST /api/search` - Search for similar recipes
+- `POST /api/recipes/by-ingredients` - Find recipes by ingredients
+- `POST /api/recipes/by-style` - Find recipes by cooking style
+- `POST /api/meal-plan/suggestions` - Get meal planning suggestions
+- `POST /api/context/recipe-generation` - Get cookbook context for AI generation
+
+### Example API Usage
+
+```javascript
+// Search for recipes
+const response = await fetch('http://localhost:3001/api/search', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    query: 'chicken pasta recipe',
+    nResults: 5
+  })
+});
+
+// Find recipes by ingredients
+const response = await fetch('http://localhost:3001/api/recipes/by-ingredients', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    ingredients: ['chicken', 'pasta', 'tomatoes'],
+    nResults: 10
+  })
+});
+```
+
+## 🧠 How It Works
+
+### 1. PDF Processing (`pdfProcessor.js`)
+- Extracts text from PDF files
+- Identifies recipe sections using NLP patterns
+- Parses ingredients, instructions, and metadata
+- Creates structured recipe objects
+
+### 2. Vector Storage (`vectorStore.js`)
+- Converts recipe text to vector embeddings
+- Stores in Chroma vector database
+- Enables semantic search and similarity matching
+- Supports filtering by metadata
+
+### 3. Recipe Search & Context
+- Semantic search finds relevant recipes
+- Extracts cooking techniques and flavor profiles
+- Provides context for AI recipe generation
+- Enables personalized recommendations
+
+## 🔧 Configuration
+
+### Environment Variables
+
+```bash
+# OpenAI API Key (optional - for better embeddings)
+OPENAI_API_KEY=your_key_here
+
+# Chroma Database
+CHROMA_HOST=localhost
+CHROMA_PORT=8000
+
+# Processing Settings
+COOKBOOK_PATH=./cookbooks
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+
+# Server
+PORT=3001
+```
+
+### Embedding Options
+
+1. **OpenAI Embeddings** (Recommended)
+   - High quality semantic understanding
+   - Requires API key and internet connection
+   - Small cost per embedding
+
+2. **Local Embeddings** (Basic)
+   - No external dependencies
+   - Lower quality but free
+   - Good for testing
+
+## 📊 Features
+
+### Recipe Extraction
+- ✅ Automatic recipe detection in PDFs
+- ✅ Ingredient parsing with quantities
+- ✅ Instruction extraction
+- ✅ Metadata extraction (servings, time, etc.)
+- ✅ Tag and category classification
+
+### Vector Search
+- ✅ Semantic similarity search
+- ✅ Ingredient-based matching
+- ✅ Cuisine and style filtering
+- ✅ Meal type suggestions
+- ✅ Context generation for AI
+
+### API Integration
+- ✅ RESTful API endpoints
+- ✅ CORS enabled for frontend
+- ✅ Error handling and validation
+- ✅ Health monitoring
+
+## 🔗 Integration with React App
+
+Update your React app's Claude API service to include cookbook context:
+
+```javascript
+// In src/services/claudeApi.js
+export const generateRecipeWithContext = async (ingredients, preferences = {}) => {
+  // 1. Get cookbook context
+  const contextResponse = await fetch('http://localhost:3001/api/context/recipe-generation', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ingredients, preferences })
+  });
+  
+  const { context } = await contextResponse.json();
+  
+  // 2. Include context in Claude prompt
+  const enhancedPrompt = `${originalPrompt}
+
+COOKBOOK CONTEXT:
+Based on ${context.relevantRecipes.length} similar recipes from your cookbook collection:
+
+Relevant Recipes:
+${context.relevantRecipes.map(r => `- ${r.title} (${r.source})`).join('\n')}
+
+Cooking Techniques: ${context.cookingTechniques.join(', ')}
+Flavor Profiles: ${context.flavorProfiles.join(', ')}
+
+Please create a recipe that draws inspiration from these cookbook examples while following the user's requirements.`;
+
+  // 3. Send to Claude with enhanced context
+  return await generateRecipe(enhancedPrompt);
+};
+```
+
+## 🚧 Troubleshooting
+
+### Common Issues
+
+1. **Chroma not running**
+   ```bash
+   # Start Chroma in separate terminal
+   chroma run --host localhost --port 8000
+   ```
+
+2. **No recipes found in PDFs**
+   - Check PDF text quality (scanned vs text-based)
+   - Adjust recipe detection patterns
+   - Try different PDF files
+
+3. **Poor search results**
+   - Add more cookbooks for better coverage
+   - Use OpenAI embeddings instead of local
+   - Adjust chunk size and overlap
+
+4. **Memory issues with large PDFs**
+   - Process PDFs one at a time
+   - Reduce chunk size
+   - Split large cookbooks into sections
+
+## 📈 Future Enhancements
+
+- [ ] OCR support for scanned PDFs
+- [ ] Image extraction and analysis
+- [ ] Recipe nutrition analysis
+- [ ] Automatic recipe categorization
+- [ ] Duplicate recipe detection
+- [ ] Recipe rating and personalization
+- [ ] Multi-language support
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Add your improvements
+4. Submit a pull request
+
+## 📄 License
+
+MIT License - see LICENSE file for details
+</file>
+
+<file path="src/components/meal-planning/DraggableRecipeCard.jsx">
+const DraggableRecipeCard = ({ recipe, className = '' }) => {
+const { state, dispatch } = useApp();
+⋮----
+const isFavorite = state.favoriteRecipes.some(r => r.id === recipe.id);
+⋮----
+const handleDragStart = (e) => {
+e.dataTransfer.setData('text/plain', recipe.id);
+⋮----
+// Add visual feedback during drag
+setTimeout(() => {
+e.target.classList.add('opacity-50');
+⋮----
+const handleDragEnd = (e) => {
+e.target.classList.remove('opacity-50');
+⋮----
+const handleFavoriteToggle = (e) => {
+e.preventDefault();
+e.stopPropagation();
+dispatch({ type: 'TOGGLE_FAVORITE_RECIPE', payload: recipe.id });
+⋮----
+const getDifficultyColor = (difficulty) => {
+⋮----
+return colors[difficulty?.toLowerCase()] || colors.medium;
+⋮----
+{/* Recipe Header */}
+⋮----
+{/* Recipe Info */}
+⋮----
+<span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(recipe.difficulty)}`}>
+{recipe.difficulty?.charAt(0).toUpperCase() + recipe.difficulty?.slice(1)}
+⋮----
+{/* Recipe Tags */}
+⋮----
+{recipe.tags.slice(0, 3).map((tag, index) => (
+⋮----
+{/* Nutrition Info */}
+⋮----
+{/* Drag Indicator */}
+</file>
+
+<file path="src/components/meal-planning/MealPlanner.jsx">
+const MealPlanner = () => {
+const { state, dispatch } = useApp();
+const [currentWeek, setCurrentWeek] = useState(() => {
+// Start with current week (Sunday)
+const now = new Date();
+const sunday = new Date(now);
+sunday.setDate(now.getDate() - now.getDay());
+sunday.setHours(0, 0, 0, 0);
+⋮----
+const [selectedFilter, setSelectedFilter] = useState('all');
+⋮----
+// Week navigation
+const goToPreviousWeek = () => {
+const previousWeek = new Date(currentWeek);
+previousWeek.setDate(currentWeek.getDate() - 7);
+setCurrentWeek(previousWeek);
+⋮----
+const goToNextWeek = () => {
+const nextWeek = new Date(currentWeek);
+nextWeek.setDate(currentWeek.getDate() + 7);
+setCurrentWeek(nextWeek);
+⋮----
+const goToCurrentWeek = () => {
+⋮----
+setCurrentWeek(sunday);
+⋮----
+// Recipe management
+const handleRecipeSelect = (date, mealType, recipe) => {
+dispatch({
+⋮----
+const handleRecipeRemove = (date, mealType) => {
+⋮----
+// Filter recipes
+const getFilteredRecipes = () => {
+⋮----
+return state.recentRecipes.slice(0, 10);
+⋮----
+return state.recipes.filter(r => r.difficulty === 'easy');
+⋮----
+return state.recipes.filter(r =>
+⋮----
+r.cookingTime.includes('15') ||
+r.cookingTime.includes('30') ||
+r.cookingTime.toLowerCase().includes('quick')
+⋮----
+const filteredRecipes = getFilteredRecipes();
+⋮----
+// Week display helpers
+const formatWeekRange = (weekStart) => {
+const weekEnd = new Date(weekStart);
+weekEnd.setDate(weekStart.getDate() + 6);
+⋮----
+if (weekStart.getMonth() === weekEnd.getMonth()) {
+return `${monthNames[weekStart.getMonth()]} ${weekStart.getDate()} - ${weekEnd.getDate()}, ${weekStart.getFullYear()}`;
+⋮----
+return `${monthNames[weekStart.getMonth()]} ${weekStart.getDate()} - ${monthNames[weekEnd.getMonth()]} ${weekEnd.getDate()}, ${weekStart.getFullYear()}`;
+⋮----
+const isCurrentWeek = () => {
+⋮----
+const currentSunday = new Date(now);
+currentSunday.setDate(now.getDate() - now.getDay());
+currentSunday.setHours(0, 0, 0, 0);
+return currentWeek.getTime() === currentSunday.getTime();
+⋮----
+onClick={() => dispatch({ type: 'SET_CURRENT_PAGE', payload: 'generate' })}
+⋮----
+{/* Header */}
+⋮----
+{/* Week Navigation */}
+⋮----
+{formatWeekRange(currentWeek)}
+⋮----
+{!isCurrentWeek() && (
+⋮----
+{/* Main Content */}
+⋮----
+{/* Recipe Library */}
+⋮----
+{/* Recipe Filters */}
+⋮----
+onChange={(e) => setSelectedFilter(e.target.value)}
+⋮----
+<option value="recent">Recent ({Math.min(state.recentRecipes.length, 10)})</option>
+⋮----
+{/* Recipe Cards */}
+⋮----
+filteredRecipes.map((recipe) => (
+⋮----
+{/* Weekly Calendar */}
+⋮----
+{/* Quick Actions */}
+</file>
+
+<file path="src/components/meal-planning/MealSlot.jsx">
+const MealSlot = ({
+⋮----
+const { state } = useApp();
+⋮----
+const handleDragOver = (e) => {
+e.preventDefault();
+⋮----
+const handleDrop = (e) => {
+⋮----
+const recipeId = e.dataTransfer.getData('text/plain');
+const droppedRecipe = state.recipes.find(r => r.id === recipeId);
+⋮----
+onRecipeSelect(date, mealType, droppedRecipe);
+⋮----
+const handleRecipeClick = () => {
+⋮----
+// Show recipe details or open in modal (future enhancement)
+console.log('Recipe clicked:', recipe.name);
+⋮----
+const handleRemoveClick = (e) => {
+e.stopPropagation();
+⋮----
+onRecipeRemove(date, mealType);
+⋮----
+{/* Meal Type Header */}
+⋮----
+{/* Recipe Content or Empty State */}
+⋮----
+{/* Recipe Tags */}
+⋮----
+{recipe.tags.slice(0, 2).map((tag, index) => (
+⋮----
+{/* Nutrition Preview */}
+</file>
+
+<file path="src/components/meal-planning/NutritionSummary.jsx">
+const NutritionSummary = ({ weekStart }) => {
+const { state } = useApp();
+⋮----
+// Generate array of dates for the week
+const weekDays = Array.from({ length: 7 }, (_, index) => {
+const date = new Date(weekStart);
+date.setDate(weekStart.getDate() + index);
+⋮----
+const getDateKey = (date) => {
+return date.toISOString().split('T')[0];
+⋮----
+// Calculate nutrition totals for the week
+const calculateWeeklyNutrition = () => {
+⋮----
+weekDays.forEach(date => {
+const dateKey = getDateKey(date);
+⋮----
+Object.values(dayMeals).forEach(meal => {
+⋮----
+// Extract numeric values from strings like "25g"
+totalProtein += parseFloat(meal.nutrition.protein) || 0;
+totalCarbs += parseFloat(meal.nutrition.carbs) || 0;
+totalFat += parseFloat(meal.nutrition.fat) || 0;
+⋮----
+totalCalories: Math.round(totalCalories),
+totalProtein: Math.round(totalProtein),
+totalCarbs: Math.round(totalCarbs),
+totalFat: Math.round(totalFat),
+avgCaloriesPerDay: Math.round(totalCalories / 7),
+avgProteinPerDay: Math.round(totalProtein / 7),
+avgCarbsPerDay: Math.round(totalCarbs / 7),
+avgFatPerDay: Math.round(totalFat / 7),
+⋮----
+// Calculate daily nutrition for each day
+const getDailyNutrition = (date) => {
+⋮----
+protein += parseFloat(meal.nutrition.protein) || 0;
+carbs += parseFloat(meal.nutrition.carbs) || 0;
+fat += parseFloat(meal.nutrition.fat) || 0;
+⋮----
+calories: Math.round(calories),
+protein: Math.round(protein),
+carbs: Math.round(carbs),
+fat: Math.round(fat)
+⋮----
+const weeklyNutrition = calculateWeeklyNutrition();
+⋮----
+// Recommended daily values for comparison
+⋮----
+const getProgressColor = (current, recommended) => {
+⋮----
+const getProgressPercentage = (current, recommended) => {
+return Math.min((current / recommended) * 100, 100);
+⋮----
+{/* Header */}
+⋮----
+{/* Weekly Totals */}
+⋮----
+{weeklyNutrition.totalCalories.toLocaleString()}
+⋮----
+{/* Daily Average vs Recommended */}
+⋮----
+{/* Calories */}
+⋮----
+className={`h-3 rounded-full ${getProgressColor(weeklyNutrition.avgCaloriesPerDay, dailyRecommended.calories)}`}
+⋮----
+width: `${getProgressPercentage(weeklyNutrition.avgCaloriesPerDay, dailyRecommended.calories)}%`
+⋮----
+{/* Protein */}
+⋮----
+className={`h-3 rounded-full ${getProgressColor(weeklyNutrition.avgProteinPerDay, dailyRecommended.protein)}`}
+⋮----
+width: `${getProgressPercentage(weeklyNutrition.avgProteinPerDay, dailyRecommended.protein)}%`
+⋮----
+{/* Carbs */}
+⋮----
+className={`h-3 rounded-full ${getProgressColor(weeklyNutrition.avgCarbsPerDay, dailyRecommended.carbs)}`}
+⋮----
+width: `${getProgressPercentage(weeklyNutrition.avgCarbsPerDay, dailyRecommended.carbs)}%`
+⋮----
+{/* Fat */}
+⋮----
+className={`h-3 rounded-full ${getProgressColor(weeklyNutrition.avgFatPerDay, dailyRecommended.fat)}`}
+⋮----
+width: `${getProgressPercentage(weeklyNutrition.avgFatPerDay, dailyRecommended.fat)}%`
+⋮----
+{/* Daily Breakdown */}
+⋮----
+{weekDays.map((date, index) => {
+const dailyNutrition = getDailyNutrition(date);
+const isToday = date.toDateString() === new Date().toDateString();
+⋮----
+{date.getMonth() + 1}/{date.getDate()}
+⋮----
+{/* Nutrition Tips */}
+</file>
+
+<file path="src/components/meal-planning/WeeklyCalendar.jsx">
+const WeeklyCalendar = ({ weekStart, onRecipeSelect, onRecipeRemove }) => {
+const { state } = useApp();
+⋮----
+// Generate array of dates for the week
+const weekDays = Array.from({ length: 7 }, (_, index) => {
+const date = new Date(weekStart);
+date.setDate(weekStart.getDate() + index);
+⋮----
+const formatDate = (date) => {
+return `${dayNames[date.getDay()]}, ${monthNames[date.getMonth()]} ${date.getDate()}`;
+⋮----
+const getDateKey = (date) => {
+return date.toISOString().split('T')[0];
+⋮----
+const getMealForSlot = (date, mealType) => {
+const dateKey = getDateKey(date);
+⋮----
+const isToday = (date) => {
+const today = new Date();
+return date.toDateString() === today.toDateString();
+⋮----
+const isPastDate = (date) => {
+⋮----
+today.setHours(0, 0, 0, 0);
+const compareDate = new Date(date);
+compareDate.setHours(0, 0, 0, 0);
+⋮----
+{/* Calendar Header */}
+⋮----
+{formatDate(weekDays[0])} - {formatDate(weekDays[6])}
+⋮----
+{/* Calendar Grid */}
+⋮----
+{/* Day Headers */}
+⋮----
+{weekDays.map((date, index) => (
+⋮----
+isToday(date)
+⋮----
+: isPastDate(date)
+⋮----
+{dayNames[date.getDay()]}
+⋮----
+<div className={`text-lg ${isToday(date) ? 'font-bold' : ''}`}>
+{date.getDate()}
+⋮----
+{monthNames[date.getMonth()]}
+⋮----
+{/* Meal Rows */}
+{mealTypes.map((mealType) => (
+⋮----
+{/* Meal Type Label */}
+⋮----
+{/* Meal Slots for Each Day */}
+{weekDays.map((date, dayIndex) => (
+⋮----
+isPastDate(date) ? 'bg-gray-25 opacity-60' : ''
+⋮----
+recipe={getMealForSlot(date, mealType)}
+⋮----
+isPastDate(date) ? 'pointer-events-none' : ''
+⋮----
+{/* Calendar Footer with Stats */}
+⋮----
+{Object.values(state.mealPlan.meals).reduce((total, dayMeals) => {
+return total + Object.values(dayMeals).filter(meal => meal !== null).length;
+⋮----
+{Math.round(
+Object.values(state.mealPlan.meals).reduce((total, dayMeals) => {
+return total + Object.values(dayMeals).reduce((dayTotal, meal) => {
+⋮----
+{weekDays.filter(date => {
+⋮----
+return dayMeals && Object.values(dayMeals).some(meal => meal !== null);
+⋮----
+{new Set(
+Object.values(state.mealPlan.meals)
+.flatMap(dayMeals => Object.values(dayMeals))
+.filter(meal => meal !== null)
+.map(meal => meal.id)
+</file>
+
+<file path="src/services/cookbookApi.js">
+class CookbookApiError extends Error {
+⋮----
+/**
+   * Check if cookbook API is available
+   */
+async isAvailable() {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL.replace('/api', '')}/health`);
+const data = await response.json();
+⋮----
+/**
+   * Get cookbook database statistics
+   */
+async getStats() {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL}/stats`);
+⋮----
+throw new CookbookApiError(`Failed to get stats: ${response.status}`, response.status);
+⋮----
+return await response.json();
+⋮----
+throw new CookbookApiError('Failed to connect to cookbook API', 500);
+⋮----
+/**
+   * Search for recipes using semantic search
+   */
+async searchRecipes(query, nResults = 5, filters = {}) {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL}/search`, {
+⋮----
+body: JSON.stringify({
+⋮----
+throw new CookbookApiError(`Search failed: ${response.status}`, response.status);
+⋮----
+throw new CookbookApiError('Failed to search recipes', 500);
+⋮----
+/**
+   * Find recipes by ingredients
+   */
+async findRecipesByIngredients(ingredients, nResults = 10) {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL}/recipes/by-ingredients`, {
+⋮----
+throw new CookbookApiError(`Ingredient search failed: ${response.status}`, response.status);
+⋮----
+throw new CookbookApiError('Failed to find recipes by ingredients', 500);
+⋮----
+/**
+   * Find recipes by cooking style or cuisine
+   */
+async findRecipesByStyle(style, nResults = 10) {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL}/recipes/by-style`, {
+⋮----
+throw new CookbookApiError(`Style search failed: ${response.status}`, response.status);
+⋮----
+throw new CookbookApiError('Failed to find recipes by style', 500);
+⋮----
+/**
+   * Get meal plan suggestions
+   */
+async getMealPlanSuggestions(mealType, preferences = {}, nResults = 5) {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL}/meal-plan/suggestions`, {
+⋮----
+throw new CookbookApiError(`Meal plan suggestions failed: ${response.status}`, response.status);
+⋮----
+throw new CookbookApiError('Failed to get meal plan suggestions', 500);
+⋮----
+/**
+   * Get cookbook context for recipe generation
+   */
+async getRecipeGenerationContext(ingredients, preferences = {}) {
+⋮----
+const response = await fetch(`${COOKBOOK_API_URL}/context/recipe-generation`, {
+⋮----
+throw new CookbookApiError(`Context generation failed: ${response.status}`, response.status);
+⋮----
+throw new CookbookApiError('Failed to get recipe generation context', 500);
+⋮----
+/**
+ * Enhanced recipe generation with cookbook context
+ */
+export const generateRecipeWithCookbookContext = async (ingredients, preferences = {}) => {
+⋮----
+throw new Error('Claude API key is not configured');
+⋮----
+// Check if cookbook API is available
+const cookbookAvailable = await cookbookApi.isAvailable();
+⋮----
+// Get cookbook context
+cookbookContext = await cookbookApi.getRecipeGenerationContext(ingredients, preferences);
+console.log('✅ Using cookbook context for recipe generation');
+⋮----
+console.warn('⚠️ Cookbook context unavailable, using standard generation:', error.message);
+⋮----
+console.warn('⚠️ Cookbook API not available, using standard generation');
+⋮----
+// Build enhanced prompt with cookbook context
+let prompt = `Create a detailed recipe using these ingredients: ${ingredients.join(', ')}.
+⋮----
+- Dietary restrictions: ${preferences.dietaryRestrictions?.length > 0 ? preferences.dietaryRestrictions.join(', ') : 'None'}
+⋮----
+// Add cookbook context if available
+⋮----
+${cookbookContext.relevantRecipes.map(recipe =>
+`• "${recipe.title}" from ${recipe.source} (${(recipe.similarity * 100).toFixed(0)}% match)`
+).join('\n')}
+⋮----
+Key cooking techniques from these recipes: ${cookbookContext.cookingTechniques.join(', ')}
+Common flavor profiles: ${cookbookContext.flavorProfiles.join(', ')}
+⋮----
+// Call Claude API
+const response = await fetch(CLAUDE_API_URL, {
+⋮----
+const errorData = await response.json().catch(() => ({}));
+throw new Error(errorData.error?.message || `API request failed with status ${response.status}`);
+⋮----
+// Extract JSON from the response
+const jsonMatch = recipeText.match(/\{[\s\S]*\}/);
+⋮----
+throw new Error('Invalid response format from Claude API');
+⋮----
+const recipe = JSON.parse(jsonMatch[0]);
+⋮----
+// Add cookbook context metadata
+⋮----
+sources: [...new Set(cookbookContext.relevantRecipes.map(r => r.source))],
+⋮----
+throw new Error('Failed to parse recipe response');
+⋮----
+throw new Error(error.message || 'Network error occurred while generating recipe');
+</file>
+
+<file path="COOKBOOK_SETUP.md">
+# 📚 Cookbook Knowledge Integration Setup
+
+This guide will help you integrate your cookbook collection with the Smart Recipe Generator to create personalized, cookbook-inspired AI recipes.
+
+## 🎯 What This Does
+
+- **Extracts knowledge** from your PDF cookbooks
+- **Creates a searchable database** of recipes and techniques  
+- **Enhances AI generation** with cookbook-inspired context
+- **Provides authentic recipes** based on your favorite cookbooks
+
+## 🚀 Quick Setup
+
+### Step 1: Install Prerequisites
+
+```bash
+# Install Python and pip (if not already installed)
+# On macOS with Homebrew:
+brew install python
+
+# Install Chroma vector database
+pip install chromadb
+```
+
+### Step 2: Set Up Cookbook Processor
+
+```bash
+# Navigate to cookbook processor
+cd cookbook-processor
+
+# Install Node.js dependencies
+npm install
+
+# Copy environment configuration
+cp .env.example .env
+```
+
+### Step 3: Configure Environment (Optional)
+
+Edit `.env` file for better embeddings:
+```bash
+# For better quality embeddings (optional but recommended)
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Default settings (usually fine)
+CHROMA_HOST=localhost
+CHROMA_PORT=8000
+COOKBOOK_PATH=./cookbooks
+CHUNK_SIZE=1000
+CHUNK_OVERLAP=200
+PORT=3001
+```
+
+### Step 4: Add Your Cookbooks
+
+```bash
+# Create cookbooks directory if it doesn't exist
+mkdir -p cookbooks
+
+# Download your cookbooks from Google Drive to this folder
+# OR copy them from your local drive
+# The processor works with PDF files
+```
+
+**Download your cookbooks to:** `cookbook-processor/cookbooks/`
+
+### Step 5: Start Vector Database
+
+```bash
+# In a new terminal window, start Chroma
+chroma run --host localhost --port 8000
+
+# Keep this running - it's your vector database server
+```
+
+### Step 6: Process Your Cookbooks
+
+```bash
+# Back in the cookbook-processor directory
+npm run process
+
+# This will:
+# - Extract text from all PDFs
+# - Parse recipes and cooking knowledge
+# - Create vector embeddings
+# - Store in searchable database
+```
+
+### Step 7: Start Cookbook API
+
+```bash
+# Start the cookbook API server
+npm run server
+
+# This provides cookbook context to your React app
+```
+
+### Step 8: Test Your Setup
+
+```bash
+# Test the cookbook database
+npm run process -- --test
+
+# You should see search results from your cookbooks
+```
+
+## 🧪 Testing the Integration
+
+1. **Start all services:**
+   - Chroma database: `chroma run --host localhost --port 8000`
+   - Cookbook API: `npm run server` (in cookbook-processor/)
+   - React app: `npm run dev` (in main directory)
+
+2. **Generate a recipe** in your React app
+
+3. **Look for these indicators:**
+   - Console message: "✅ Using cookbook context for recipe generation"
+   - Recipe contains `"cookbookInspired": true` in the JSON
+   - Recipe references cookbook techniques and flavors
+
+## 📊 What Gets Extracted
+
+The system automatically extracts:
+
+### Recipe Components
+- **Recipe titles** and names
+- **Ingredients** with quantities and units
+- **Cooking instructions** step-by-step
+- **Metadata**: servings, cooking time, difficulty
+- **Categories**: appetizer, main, dessert, etc.
+
+### Cooking Knowledge
+- **Techniques**: sauté, roast, braise, etc.
+- **Flavor profiles**: spicy, sweet, umami, etc.
+- **Cuisine styles**: Italian, Mexican, Asian, etc.
+- **Dietary tags**: vegetarian, gluten-free, etc.
+
+### Contextual Understanding
+- **Similar recipes** for inspiration
+- **Cooking methods** commonly used
+- **Ingredient combinations** that work well
+- **Authentic preparations** from your cookbooks
+
+## 🔧 Troubleshooting
+
+### "No recipes found in PDFs"
+- **Check PDF quality**: Text-based PDFs work better than scanned images
+- **Try different files**: Some PDFs may have complex formatting
+- **Manual extraction**: Consider converting scanned PDFs to text first
+
+### "Chroma connection failed"
+```bash
+# Make sure Chroma is running
+chroma run --host localhost --port 8000
+
+# Check if port 8000 is available
+lsof -i :8000
+```
+
+### "Poor recipe extraction"
+- **Use high-quality PDFs**: Text-based cookbooks work best
+- **Standard cookbook format**: Traditional recipe layouts are detected better
+- **Multiple sources**: Add more cookbooks for better coverage
+
+### "API errors during processing"
+- **OpenAI rate limits**: Add delays between API calls if using OpenAI embeddings
+- **Local embeddings**: Use local embeddings (lower quality but no API limits)
+- **Memory issues**: Process one cookbook at a time for large files
+
+## 📈 Advanced Configuration
+
+### Custom Embedding Models
+
+For better results, you can use different embedding models:
+
+```javascript
+// In vectorStore.js, replace generateOpenAIEmbeddings with:
+async generateHuggingFaceEmbeddings(texts) {
+  // Use Hugging Face transformers
+  // Better for cooking-specific content
+}
+```
+
+### Recipe Quality Filters
+
+Adjust recipe validation in `pdfProcessor.js`:
+
+```javascript
+isValidRecipe(recipe) {
+  return (
+    recipe.title &&
+    recipe.title.length > 5 &&
+    recipe.ingredients.length > 3 &&  // Require more ingredients
+    recipe.instructions.length > 2 && // Require more steps
+    recipe.fullText.length > 200      // Require more content
+  );
+}
+```
+
+### Custom Recipe Patterns
+
+Add cookbook-specific parsing patterns:
+
+```javascript
+// In pdfProcessor.js, add to extractRecipeSections:
+const customPatterns = [
+  /Recipe #\d+:/g,          // "Recipe #1:"
+  /\*\*([^*]+)\*\*/g,       // "**Recipe Name**"
+  /^[A-Z\s]{10,50}$/gm      // ALL CAPS TITLES
+];
+```
+
+## 🎨 UI Enhancements
+
+### Show Cookbook Context
+
+Add to your recipe display component:
+
+```jsx
+{recipe.cookbookInspired && (
+  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-4">
+    <h4 className="font-semibold text-amber-800 mb-2">
+      📚 Inspired by Your Cookbooks
+    </h4>
+    <p className="text-amber-700 text-sm">
+      This recipe draws inspiration from {recipe.cookbookContext.relevantRecipes} 
+      similar recipes in your collection, using techniques like{' '}
+      {recipe.cookbookContext.techniques.join(', ')}.
+    </p>
+  </div>
+)}
+```
+
+### Cookbook Search Feature
+
+Add cookbook recipe search to your app:
+
+```jsx
+import { cookbookApi } from '../services/cookbookApi';
+
+const CookbookSearch = () => {
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState([]);
+
+  const handleSearch = async () => {
+    const searchResults = await cookbookApi.searchRecipes(query);
+    setResults(searchResults);
+  };
+
+  return (
+    <div>
+      <input 
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search your cookbook collection..."
+      />
+      <button onClick={handleSearch}>Search</button>
+      
+      {results.map(result => (
+        <div key={result.id}>
+          <h3>{result.metadata.title}</h3>
+          <p>From: {result.metadata.source}</p>
+          <p>Similarity: {(result.similarity * 100).toFixed(1)}%</p>
+        </div>
+      ))}
+    </div>
+  );
+};
+```
+
+## 🚀 Next Steps
+
+Once your cookbook knowledge is integrated:
+
+1. **Generate recipes** and notice the cookbook-inspired improvements
+2. **Add more cookbooks** to expand the knowledge base
+3. **Fine-tune extraction** for your specific cookbook styles
+4. **Build custom features** using the cookbook API endpoints
+
+Your AI recipes will now be informed by your actual cookbook collection, creating more authentic and personalized results! 🍳✨
+</file>
+
+<file path="process-cookbooks.sh">
+#!/bin/bash
+
+echo "📚 Processing Cookbook Collection"
+echo "================================"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Check if virtual environment exists
+if [ ! -d "cookbook-env" ]; then
+    echo -e "${RED}❌ Virtual environment not found. Run ./setup-cookbook.sh first${NC}"
+    exit 1
+fi
+
+# Activate virtual environment
+echo -e "${YELLOW}Activating virtual environment...${NC}"
+source cookbook-env/bin/activate
+
+# Check if cookbooks directory exists and has PDFs
+if [ ! -d "cookbook-processor/cookbooks" ]; then
+    echo -e "${RED}❌ Cookbooks directory not found${NC}"
+    exit 1
+fi
+
+PDF_COUNT=$(find cookbook-processor/cookbooks -name "*.pdf" | wc -l)
+if [ $PDF_COUNT -eq 0 ]; then
+    echo -e "${RED}❌ No PDF files found in cookbook-processor/cookbooks/${NC}"
+    echo ""
+    echo "Please add your cookbook PDFs to the cookbooks directory:"
+    echo "  cookbook-processor/cookbooks/"
+    echo ""
+    echo "Then run this script again."
+    exit 1
+fi
+
+echo -e "${GREEN}Found $PDF_COUNT PDF cookbook(s) to process${NC}"
+echo ""
+
+# Check if services are running
+echo -e "${YELLOW}Checking if services are running...${NC}"
+curl -s http://localhost:8000/ > /dev/null
+if [ $? -ne 0 ]; then
+    echo -e "${RED}❌ ChromaDB not running. Start services first:${NC}"
+    echo "  ./start-cookbook-services.sh"
+    exit 1
+fi
+
+curl -s http://localhost:3001/health > /dev/null
+if [ $? -eq 0 ]; then
+    echo -e "${GREEN}✅ Services are running${NC}"
+else
+    echo -e "${YELLOW}⚠️ Cookbook API not running, but ChromaDB is available${NC}"
+fi
+
+echo ""
+echo -e "${BLUE}Starting cookbook processing...${NC}"
+echo ""
+
+# Change to cookbook processor directory
+cd cookbook-processor
+
+# Process cookbooks with test
+npm run process -- --with-test
+
+if [ $? -eq 0 ]; then
+    echo ""
+    echo -e "${GREEN}🎉 Cookbook processing complete!${NC}"
+    echo ""
+    echo "Your cookbook knowledge is now available for recipe generation."
+    echo ""
+    echo "Next steps:"
+    echo "1. Make sure your React app is running: npm run dev"
+    echo "2. Generate a recipe and look for cookbook-inspired results"
+    echo "3. Check the browser console for: '✅ Using cookbook context'"
+    echo ""
+    echo "API endpoints available:"
+    echo "  📊 Stats: http://localhost:3001/api/stats"
+    echo "  🔍 Search: POST http://localhost:3001/api/search"
+    echo "  ❤️ Health: http://localhost:3001/health"
+else
+    echo ""
+    echo -e "${RED}❌ Processing failed. Check the output above for errors.${NC}"
+    echo ""
+    echo "Common issues:"
+    echo "- PDF files may be scanned images (not text-based)"
+    echo "- Some PDFs may have complex formatting"
+    echo "- Memory issues with very large files"
+    echo ""
+    echo "Try processing individual files or check the logs."
+fi
+</file>
+
+<file path="setup-cookbook.sh">
+#!/bin/bash
+
+echo "🍳 Smart Recipe Generator - Cookbook Setup"
+echo "========================================="
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Check if virtual environment exists
+if [ ! -d "cookbook-env" ]; then
+    echo -e "${YELLOW}Creating Python virtual environment...${NC}"
+    python3 -m venv cookbook-env
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}✅ Virtual environment created${NC}"
+    else
+        echo -e "${RED}❌ Failed to create virtual environment${NC}"
+        exit 1
+    fi
+fi
+
+# Activate virtual environment
+echo -e "${YELLOW}Activating virtual environment...${NC}"
+source cookbook-env/bin/activate
+
+# Install chromadb
+echo -e "${YELLOW}Installing ChromaDB...${NC}"
+pip install chromadb
+if [ $? -eq 0 ]; then
+    echo -e "${GREEN}✅ ChromaDB installed${NC}"
+else
+    echo -e "${RED}❌ Failed to install ChromaDB${NC}"
+    exit 1
+fi
+
+# Set up cookbook processor
+echo -e "${YELLOW}Setting up cookbook processor...${NC}"
+cd cookbook-processor
+
+# Install npm dependencies
+if [ ! -d "node_modules" ]; then
+    npm install
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}✅ Node.js dependencies installed${NC}"
+    else
+        echo -e "${RED}❌ Failed to install Node.js dependencies${NC}"
+        exit 1
+    fi
+fi
+
+# Copy environment file
+if [ ! -f ".env" ]; then
+    cp .env.example .env
+    echo -e "${GREEN}✅ Environment file created${NC}"
+fi
+
+# Create cookbooks directory
+mkdir -p cookbooks
+echo -e "${GREEN}✅ Cookbooks directory ready${NC}"
+
+cd ..
+
+echo ""
+echo -e "${GREEN}🎉 Setup complete!${NC}"
+echo ""
+echo "Next steps:"
+echo "1. Add your PDF cookbooks to: cookbook-processor/cookbooks/"
+echo "2. Run: ./start-cookbook-services.sh"
+echo "3. In another terminal, run: ./process-cookbooks.sh"
+echo ""
+echo "To manually start services:"
+echo "  source cookbook-env/bin/activate"
+echo "  chroma run --host localhost --port 8000"
+</file>
+
+<file path="start-cookbook-services.sh">
+#!/bin/bash
+
+echo "🚀 Starting Cookbook Services"
+echo "============================"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Check if virtual environment exists
+if [ ! -d "cookbook-env" ]; then
+    echo -e "${RED}❌ Virtual environment not found. Run ./setup-cookbook.sh first${NC}"
+    exit 1
+fi
+
+# Activate virtual environment
+echo -e "${YELLOW}Activating virtual environment...${NC}"
+source cookbook-env/bin/activate
+
+echo -e "${BLUE}Starting services in background...${NC}"
+echo ""
+
+# Start Chroma DB
+echo -e "${YELLOW}Starting ChromaDB server...${NC}"
+nohup chroma run --host localhost --port 8000 > chroma.log 2>&1 &
+CHROMA_PID=$!
+echo -e "${GREEN}✅ ChromaDB started (PID: $CHROMA_PID)${NC}"
+
+# Wait a moment for Chroma to start
+sleep 3
+
+# Start Cookbook API
+echo -e "${YELLOW}Starting Cookbook API server...${NC}"
+cd cookbook-processor
+nohup npm run server > cookbook-api.log 2>&1 &
+API_PID=$!
+echo -e "${GREEN}✅ Cookbook API started (PID: $API_PID)${NC}"
+
+cd ..
+
+# Save PIDs for stopping later
+echo "$CHROMA_PID" > .chroma.pid
+echo "$API_PID" > .cookbook-api.pid
+
+echo ""
+echo -e "${GREEN}🎉 All services started!${NC}"
+echo ""
+echo "Services running:"
+echo "  📊 ChromaDB: http://localhost:8000"
+echo "  📚 Cookbook API: http://localhost:3001"
+echo "  📋 Health check: http://localhost:3001/health"
+echo ""
+echo "Logs:"
+echo "  ChromaDB: tail -f chroma.log"
+echo "  Cookbook API: tail -f cookbook-processor/cookbook-api.log"
+echo ""
+echo "To stop services: ./stop-cookbook-services.sh"
+echo "To process cookbooks: ./process-cookbooks.sh"
+</file>
+
+<file path="stop-cookbook-services.sh">
+#!/bin/bash
+
+echo "🛑 Stopping Cookbook Services"
+echo "============================"
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+# Stop ChromaDB
+if [ -f ".chroma.pid" ]; then
+    CHROMA_PID=$(cat .chroma.pid)
+    echo -e "${YELLOW}Stopping ChromaDB (PID: $CHROMA_PID)...${NC}"
+    kill $CHROMA_PID 2>/dev/null
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}✅ ChromaDB stopped${NC}"
+    else
+        echo -e "${YELLOW}⚠️ ChromaDB may have already stopped${NC}"
+    fi
+    rm .chroma.pid
+fi
+
+# Stop Cookbook API
+if [ -f ".cookbook-api.pid" ]; then
+    API_PID=$(cat .cookbook-api.pid)
+    echo -e "${YELLOW}Stopping Cookbook API (PID: $API_PID)...${NC}"
+    kill $API_PID 2>/dev/null
+    if [ $? -eq 0 ]; then
+        echo -e "${GREEN}✅ Cookbook API stopped${NC}"
+    else
+        echo -e "${YELLOW}⚠️ Cookbook API may have already stopped${NC}"
+    fi
+    rm .cookbook-api.pid
+fi
+
+# Clean up any remaining processes
+echo -e "${YELLOW}Cleaning up any remaining processes...${NC}"
+pkill -f "chroma run" 2>/dev/null
+pkill -f "cookbook-processor" 2>/dev/null
+
+echo ""
+echo -e "${GREEN}🎉 All cookbook services stopped${NC}"
+</file>
+
+<file path="src/components/common/LoadingSpinner.jsx">
+const LoadingSpinner = ({ size = 'medium', text = 'Loading...', className = '' }) => {
+</file>
+
+<file path="src/components/recipe/RecipeCard.jsx">
+const RecipeCard = ({ recipe, showFavoriteButton = true, compact = false }) => {
+const { state, dispatch } = useApp();
+⋮----
+const isFavorite = state.favoriteRecipes.some(r => r.id === recipe.id);
+⋮----
+const handleFavoriteToggle = () => {
+dispatch({ type: 'TOGGLE_FAVORITE_RECIPE', payload: recipe.id });
+⋮----
+const getDifficultyColor = (difficulty) => {
+⋮----
+return colors[difficulty?.toLowerCase()] || colors.medium;
+⋮----
+const formatIngredients = (ingredients) => {
+if (!ingredients || !Array.isArray(ingredients)) return [];
+return ingredients.map(ingredient => {
+⋮----
+const formattedIngredients = formatIngredients(recipe.ingredients);
+⋮----
+<span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(recipe.difficulty)}`}>
+{recipe.difficulty?.charAt(0).toUpperCase() + recipe.difficulty?.slice(1)}
+⋮----
+{recipe.tags.slice(0, 2).map((tag, index) => (
+⋮----
+{/* Header */}
+⋮----
+{/* Tags */}
+⋮----
+{recipe.tags.map((tag, index) => (
+⋮----
+{/* Ingredients */}
+⋮----
+{formattedIngredients.map((ingredient, index) => (
+⋮----
+{/* Instructions */}
+⋮----
+{recipe.instructions && recipe.instructions.map((step, index) => (
+⋮----
+{/* Nutrition Info */}
+⋮----
+{/* Tips */}
+</file>
+
+<file path="src/components/recipe/RecipeDisplay.jsx">
+const RecipeDisplay = () => {
+const { state } = useApp();
+⋮----
+{/* Current/Latest Recipe */}
+⋮----
+{/* Recent Recipes */}
+⋮----
+{recentRecipes.slice(0, 6).map((recipe) => (
+⋮----
+{/* Favorite Recipes */}
+⋮----
+{favoriteRecipes.slice(0, 6).map((recipe) => (
+⋮----
+{/* Recipe Stats */}
+⋮----
+{state.recipes.filter(r => r.difficulty === 'easy').length}
+</file>
+
+<file path="src/components/recipe/RecipeForm.jsx">
+const RecipeForm = () => {
+const { state, dispatch } = useApp();
+const [formData, setFormData] = useState({
+⋮----
+const handleInputChange = (e) => {
+⋮----
+setFormData(prev => ({
+⋮----
+const handleDietaryChange = (restriction) => {
+⋮----
+dietaryRestrictions: prev.dietaryRestrictions.includes(restriction)
+? prev.dietaryRestrictions.filter(r => r !== restriction)
+⋮----
+const handleSubmit = async (e) => {
+e.preventDefault();
+⋮----
+if (!formData.ingredients.trim()) {
+dispatch({ type: 'SET_ERROR', payload: 'Please enter some ingredients' });
+⋮----
+dispatch({ type: 'SET_LOADING', payload: true });
+dispatch({ type: 'CLEAR_ERROR' });
+⋮----
+.split(',')
+.map(ingredient => ingredient.trim())
+.filter(ingredient => ingredient.length > 0);
+⋮----
+servings: parseInt(formData.servings),
+⋮----
+const recipe = await generateRecipe(ingredients, preferences);
+dispatch({ type: 'ADD_RECIPE', payload: recipe });
+dispatch({ type: 'SET_LOADING', payload: false });
+⋮----
+// Clear form after successful generation
+setFormData({
+⋮----
+dispatch({ type: 'SET_ERROR', payload: error.message });
+⋮----
+{/* Ingredients Input */}
+⋮----
+{/* Dietary Restrictions */}
+⋮----
+{dietaryOptions.map(option => (
+⋮----
+checked={formData.dietaryRestrictions.includes(option)}
+onChange={() => handleDietaryChange(option)}
+⋮----
+{/* Two-column layout for remaining options */}
+⋮----
+{/* Cuisine Type */}
+⋮----
+{cuisineOptions.map(cuisine => (
+⋮----
+{/* Cooking Time */}
+⋮----
+{timeOptions.map(option => (
+⋮----
+{/* Servings */}
+⋮----
+{/* Difficulty */}
+⋮----
+{difficultyOptions.map(option => (
+⋮----
+{/* Error Display */}
+⋮----
+{/* Submit Button */}
+</file>
+
+<file path="src/contexts/AppContext.jsx">
+const AppContext = createContext();
+⋮----
+// Recipe Management
+⋮----
+// Meal Planning
+⋮----
+currentWeek: new Date(),
+⋮----
+// Shopping List
+⋮----
+// User Preferences
+⋮----
+// UI State
+⋮----
+const appReducer = (state, action) => {
+⋮----
+// Recipe Actions
+⋮----
+id: Date.now().toString(),
+⋮----
+createdAt: new Date().toISOString()
+⋮----
+...state.recentRecipes.filter(r => r.id !== action.payload.id).slice(0, 9)
+⋮----
+const isFavorite = state.favoriteRecipes.some(r => r.id === recipeId);
+const recipe = state.recipes.find(r => r.id === recipeId) || state.currentRecipe;
+⋮----
+? state.favoriteRecipes.filter(r => r.id !== recipeId)
+⋮----
+// Meal Planning Actions
+⋮----
+const dateKey = date.toISOString().split('T')[0];
+⋮----
+const removeDateKey = removeDate.toISOString().split('T')[0];
+⋮----
+// Shopping List Actions
+⋮----
+const categorizedItems = ingredients.map(ingredient => ({
+id: Date.now() + Math.random(),
+⋮----
+items: state.shoppingList.items.map(item =>
+⋮----
+items: state.shoppingList.items.filter(item => item.id !== action.payload)
+⋮----
+// User Profile Actions
+⋮----
+// UI Actions
+⋮----
+export const AppProvider = ({ children }) => {
+const [state, dispatch] = useReducer(appReducer, initialState);
+⋮----
+// Load persisted data on app start
+useEffect(() => {
+const loadPersistedData = () => {
+⋮----
+const savedRecipes = localStorage.getItem('smart-recipe-recipes');
+const savedFavorites = localStorage.getItem('smart-recipe-favorites');
+const savedProfile = localStorage.getItem('smart-recipe-profile');
+const savedMealPlan = localStorage.getItem('smart-recipe-meal-plan');
+⋮----
+dispatch({ type: 'SET_RECIPES', payload: JSON.parse(savedRecipes) });
+⋮----
+const favorites = JSON.parse(savedFavorites);
+dispatch({ type: 'SET_RECIPES', payload: [...state.recipes, ...favorites] });
+favorites.forEach(recipe => {
+dispatch({ type: 'TOGGLE_FAVORITE_RECIPE', payload: recipe.id });
+⋮----
+dispatch({ type: 'UPDATE_USER_PROFILE', payload: JSON.parse(savedProfile) });
+⋮----
+dispatch({ type: 'SET_MEAL_PLAN', payload: JSON.parse(savedMealPlan) });
+⋮----
+console.error('Error loading persisted data:', error);
+⋮----
+loadPersistedData();
+⋮----
+// Persist data changes
+⋮----
+localStorage.setItem('smart-recipe-recipes', JSON.stringify(state.recipes));
+⋮----
+localStorage.setItem('smart-recipe-favorites', JSON.stringify(state.favoriteRecipes));
+⋮----
+localStorage.setItem('smart-recipe-profile', JSON.stringify(state.userProfile));
+⋮----
+localStorage.setItem('smart-recipe-meal-plan', JSON.stringify(state.mealPlan.meals));
+⋮----
+export const useApp = () => {
+const context = useContext(AppContext);
+⋮----
+throw new Error('useApp must be used within an AppProvider');
+</file>
+
+<file path="src/App.css">
+#root {
+⋮----
+.logo {
+.logo:hover {
+.logo.react:hover {
+⋮----
+a:nth-of-type(2) .logo {
+⋮----
+.card {
+⋮----
+.read-the-docs {
+</file>
+
+<file path="src/index.css">
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+</file>
+
+<file path="src/main.jsx">
+createRoot(document.getElementById('root')).render(
+</file>
+
+<file path=".gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="eslint.config.js">
+export default defineConfig([
+globalIgnores(['dist']),
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vite + React</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="LICENSE">
+MIT License
+
+Copyright (c) 2025 agarthaweb
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</file>
+
+<file path="package.json">
+{
+  "name": "temp-react-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.30.1",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^9.30.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.3.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "vite": "^4.5.3"
+  }
+}
+</file>
+
+<file path="postcss.config.js">
+
+</file>
+
+<file path="STUDY_GUIDE.md">
+# Smart Recipe Generator - React Study Guide
+
+## 📚 Overview
+This study guide documents the React patterns, architecture decisions, and implementation details for the Smart Recipe Generator application. Written for senior web developers new to React.
+
+---
+
+## 🏗️ Project Architecture
+
+### Modern React Patterns Used
+- **Functional Components** with Hooks (no class components)
+- **React Context + useReducer** for global state management
+- **Custom Hooks** for reusable logic
+- **Component Composition** over inheritance
+- **Controlled Components** for form handling
+
+### File Structure Philosophy
+```
+src/
+├── components/
+│   ├── common/          # Reusable UI components
+│   ├── recipe/          # Domain-specific components
+│   ├── meal-planning/   # Feature-specific components
+│   └── social/          # Feature-specific components
+├── contexts/            # Global state management
+├── hooks/               # Custom React hooks
+├── services/            # External API integration
+├── utils/               # Pure utility functions
+└── pages/               # Route-level components (future)
+```
+
+**Why this structure?**
+- **Domain-driven**: Components grouped by business logic, not technical function
+- **Scalable**: Easy to add new features without restructuring
+- **Maintainable**: Clear separation of concerns
+- **Team-friendly**: Multiple developers can work on different domains
+
+---
+
+## 🔧 Core Files Analysis
+
+### 1. `src/contexts/AppContext.jsx` - Global State Management
+
+**Why React Context over Redux?**
+- **Simpler setup**: No additional dependencies
+- **Built-in React**: Leverages native React features
+- **Good for medium apps**: Perfect for our scope
+- **TypeScript-friendly**: Easy to type (future enhancement)
+
+#### Key Patterns Explained:
+
+**useReducer Pattern:**
+```javascript
+const [state, dispatch] = useReducer(appReducer, initialState);
+```
+- **Why useReducer over useState?** Complex state with multiple related pieces
+- **Predictable updates**: All state changes go through reducer
+- **Debugging friendly**: Easy to log actions and state changes
+- **Scalable**: Can handle complex state logic
+
+**Action-Based Updates:**
+```javascript
+dispatch({ type: 'ADD_RECIPE', payload: recipe });
+```
+- **Consistent pattern**: All state changes use same interface
+- **Type safety**: Actions are predictable and typeable
+- **Debugging**: Easy to track what caused state changes
+
+**State Shape Design:**
+```javascript
+const initialState = {
+  recipes: [],           // Array of recipe objects
+  currentRecipe: null,   // Currently displayed recipe
+  favoriteRecipes: [],   // User's favorite recipes
+  mealPlan: {           // Complex nested state
+    currentWeek: new Date(),
+    meals: {}
+  },
+  ui: {                 // UI-specific state separated
+    isLoading: false,
+    error: null,
+    currentPage: 'home'
+  }
+};
+```
+
+**Why this structure?**
+- **Normalized data**: Reduces duplication and inconsistencies
+- **UI separation**: UI state separate from business data
+- **Nested objects**: Logical grouping of related data
+- **Extensible**: Easy to add new state slices
+
+#### Advanced Patterns:
+
+**Variable Naming Conflict Resolution:**
+```javascript
+// Problem: const recipe used twice in same scope
+case 'TOGGLE_FAVORITE_RECIPE':
+  const recipe = state.recipes.find(r => r.id === recipeId);
+
+case 'ADD_MEAL_TO_PLAN':
+  const { recipe } = action.payload; // ❌ Naming conflict
+
+// Solution: Destructuring with rename
+case 'ADD_MEAL_TO_PLAN':
+  const { recipe: mealRecipe } = action.payload; // ✅ Clear and unique
+```
+
+**localStorage Persistence:**
+```javascript
+useEffect(() => {
+  localStorage.setItem('smart-recipe-recipes', JSON.stringify(state.recipes));
+}, [state.recipes]);
+```
+- **Selective persistence**: Only save what's needed
+- **Dependency array**: Re-run only when specific state changes
+- **Error handling**: Wrapped in try/catch (not shown for brevity)
+
+### 2. `src/services/claudeApi.js` - API Integration
+
+**Service Layer Pattern:**
+```javascript
+export const generateRecipe = async (ingredients, preferences = {}) => {
+  // API logic here
+};
+```
+
+**Why a separate service layer?**
+- **Separation of concerns**: API logic separated from UI
+- **Reusability**: Can be used by multiple components
+- **Testability**: Easy to mock and test
+- **Consistency**: Standardized error handling
+
+#### Advanced API Patterns:
+
+**Custom Error Classes:**
+```javascript
+class ClaudeApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ClaudeApiError';
+    this.status = status;  // HTTP status for debugging
+  }
+}
+```
+- **Structured errors**: More information than basic Error
+- **Error categorization**: Can handle different error types
+- **Debugging friendly**: Status codes help identify issues
+
+**Robust Error Handling:**
+```javascript
+try {
+  const response = await fetch(CLAUDE_API_URL, config);
+  
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new ClaudeApiError(
+      errorData.error?.message || `API request failed with status ${response.status}`,
+      response.status
+    );
+  }
+  
+  const data = await response.json();
+  const recipeText = data.content[0].text;
+  
+  // Extract JSON from response
+  const jsonMatch = recipeText.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new ClaudeApiError('Invalid response format from Claude API', 422);
+  }
+
+  return JSON.parse(jsonMatch[0]);
+} catch (error) {
+  if (error instanceof ClaudeApiError) {
+    throw error;  // Re-throw our custom errors
+  }
+  
+  if (error instanceof SyntaxError) {
+    throw new ClaudeApiError('Failed to parse recipe response', 422);
+  }
+  
+  throw new ClaudeApiError('Network error occurred', 500);
+}
+```
+
+**Why this approach?**
+- **Graceful degradation**: Handles various failure modes
+- **Informative errors**: Users get helpful error messages
+- **Debugging support**: Developers get detailed error info
+- **Type consistency**: Always returns consistent error format
+
+**CORS and Browser API Calls:**
+```javascript
+const CLAUDE_API_URL = '/api/anthropic/v1/messages'; // Proxy URL
+
+// Special header required by Anthropic for browser requests
+headers: {
+  'anthropic-dangerous-direct-browser-access': 'true'
+}
+```
+
+**Vite Proxy Configuration:**
+```javascript
+// vite.config.js
+server: {
+  proxy: {
+    '/api/anthropic': {
+      target: 'https://api.anthropic.com',
+      changeOrigin: true,
+      rewrite: (path) => path.replace(/^\/api\/anthropic/, '')
+    }
+  }
+}
+```
+- **CORS workaround**: Proxy requests through dev server
+- **Production consideration**: Would need backend proxy in production
+- **Security note**: API key exposed in frontend (development only)
+
+### 3. `src/components/recipe/RecipeForm.jsx` - Complex Form Handling
+
+**Controlled Components Pattern:**
+```javascript
+const [formData, setFormData] = useState({
+  ingredients: '',
+  dietaryRestrictions: [],
+  cuisineType: '',
+  cookingTime: '',
+  servings: 4,
+  difficulty: 'medium'
+});
+
+const handleInputChange = (e) => {
+  const { name, value } = e.target;
+  setFormData(prev => ({
+    ...prev,
+    [name]: value
+  }));
+};
+```
+
+**Why controlled components?**
+- **Single source of truth**: React state controls form values
+- **Validation**: Can validate on every change
+- **Dynamic behavior**: Can modify form based on current values
+- **Consistent state**: Form state always matches component state
+
+#### Advanced Form Patterns:
+
+**Array State Management:**
+```javascript
+const handleDietaryChange = (restriction) => {
+  setFormData(prev => ({
+    ...prev,
+    dietaryRestrictions: prev.dietaryRestrictions.includes(restriction)
+      ? prev.dietaryRestrictions.filter(r => r !== restriction)  // Remove
+      : [...prev.dietaryRestrictions, restriction]               // Add
+  }));
+};
+```
+- **Functional updates**: Uses previous state correctly
+- **Immutable updates**: Creates new arrays instead of mutating
+- **Toggle logic**: Handles add/remove in single function
+
+**Form Submission with Global State:**
+```javascript
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  
+  // Validation
+  if (!formData.ingredients.trim()) {
+    dispatch({ type: 'SET_ERROR', payload: 'Please enter some ingredients' });
+    return;
+  }
+
+  // Set loading state
+  dispatch({ type: 'SET_LOADING', payload: true });
+  dispatch({ type: 'CLEAR_ERROR' });
+
+  try {
+    // Process ingredients
+    const ingredients = formData.ingredients
+      .split(',')
+      .map(ingredient => ingredient.trim())
+      .filter(ingredient => ingredient.length > 0);
+
+    // Call API
+    const recipe = await generateRecipe(ingredients, preferences);
+    
+    // Update global state
+    dispatch({ type: 'ADD_RECIPE', payload: recipe });
+    dispatch({ type: 'SET_LOADING', payload: false });
+    
+    // Reset form
+    setFormData(initialFormState);
+    
+  } catch (error) {
+    dispatch({ type: 'SET_ERROR', payload: error.message });
+  }
+};
+```
+
+**Key patterns:**
+- **preventDefault()**: Stops form's default browser submission
+- **Global state integration**: Uses dispatch for app-wide state
+- **Error boundaries**: Handles both validation and API errors
+- **User feedback**: Loading states and error messages
+- **Form reset**: Clears form after successful submission
+
+### 4. `src/components/recipe/RecipeCard.jsx` - Flexible Component Design
+
+**Props-Based Flexibility:**
+```javascript
+const RecipeCard = ({ recipe, showFavoriteButton = true, compact = false }) => {
+  // Two different renderings based on compact prop
+  if (compact) {
+    return <CompactView />;
+  }
+  return <FullView />;
+};
+```
+
+**Why this approach?**
+- **Single component**: One component, multiple use cases
+- **Consistent styling**: Same design language across views
+- **Maintainable**: Changes apply to all instances
+- **Performance**: No need for multiple similar components
+
+#### Advanced Component Patterns:
+
+**Safe Data Handling:**
+```javascript
+const formatIngredients = (ingredients) => {
+  if (!ingredients || !Array.isArray(ingredients)) return [];
+  return ingredients.map(ingredient => {
+    if (typeof ingredient === 'string') {
+      return { item: ingredient, amount: '', category: 'other' };
+    }
+    return ingredient;
+  });
+};
+```
+- **Defensive programming**: Handles undefined/null data
+- **Type checking**: Ensures array before mapping
+- **Data normalization**: Converts strings to objects consistently
+- **Fallback values**: Provides defaults for missing data
+
+**Dynamic Styling:**
+```javascript
+const getDifficultyColor = (difficulty) => {
+  const colors = {
+    easy: 'bg-green-100 text-green-800',
+    medium: 'bg-yellow-100 text-yellow-800',
+    hard: 'bg-red-100 text-red-800'
+  };
+  return colors[difficulty?.toLowerCase()] || colors.medium;
+};
+```
+- **Configuration object**: Maps values to styles
+- **Safe access**: Uses optional chaining (?.)
+- **Fallback**: Defaults to medium if unknown difficulty
+- **Consistent styling**: Same colors used everywhere
+
+**Context Integration:**
+```javascript
+const { state, dispatch } = useApp();
+const isFavorite = state.favoriteRecipes.some(r => r.id === recipe.id);
+
+const handleFavoriteToggle = () => {
+  dispatch({ type: 'TOGGLE_FAVORITE_RECIPE', payload: recipe.id });
+};
+```
+- **Read from context**: Gets current favorite status
+- **Write to context**: Updates global state
+- **Reactive UI**: Component re-renders when favorites change
+
+### 5. `src/App.jsx` - Application Structure
+
+**View State Management:**
+```javascript
+const [currentView, setCurrentView] = useState('home');
+
+const renderContent = () => {
+  switch(currentView) {
+    case 'generate': return <GenerateView />;
+    case 'recipes': return <RecipesView />;
+    default: return <HomeView />;
+  }
+};
+```
+
+**Why this pattern?**
+- **Simple routing**: No router library needed for simple navigation
+- **State preservation**: Component state maintained during view changes
+- **Easy to test**: Clear mapping between state and views
+- **Extensible**: Easy to add new views
+
+#### Advanced App Patterns:
+
+**Conditional Rendering:**
+```javascript
+{state.ui.isLoading ? (
+  <div className="bg-white rounded-lg shadow-lg p-8">
+    <LoadingSpinner size="large" text="Generating your recipe..." />
+  </div>
+) : (
+  <RecipeDisplay />
+)}
+```
+- **Ternary operator**: Clean conditional rendering
+- **Component isolation**: Loading and content components separate
+- **User feedback**: Clear indication of app state
+
+**Component Composition:**
+```javascript
+<div className="grid lg:grid-cols-2 gap-8">
+  <RecipeForm />
+  <div>
+    <h2>Generated Recipe</h2>
+    {/* Conditional content */}
+  </div>
+</div>
+```
+- **Layout components**: Structure without business logic
+- **Flexible composition**: Components can be rearranged easily
+- **Responsive design**: Grid layout adapts to screen size
+
+---
+
+## 🎨 Styling Strategy - Tailwind CSS
+
+### Why Tailwind Over Other Solutions?
+
+**Advantages:**
+- **Rapid development**: No need to write custom CSS
+- **Consistent design**: Pre-defined spacing, colors, typography
+- **Responsive built-in**: Responsive utilities included
+- **Small bundle size**: Only used classes included in production
+- **Maintainable**: Changes don't break other components
+
+**Configuration:**
+```javascript
+// tailwind.config.js
+theme: {
+  extend: {
+    colors: {
+      primary: {
+        50: '#f0f9ff',
+        500: '#3b82f6',
+        600: '#2563eb',
+        700: '#1d4ed8',
+      }
+    }
+  }
+}
+```
+
+### Common Patterns:
+
+**Responsive Design:**
+```javascript
+className="grid md:grid-cols-2 lg:grid-cols-3 gap-4"
+```
+- **Mobile-first**: Base styles for mobile, progressively enhanced
+- **Breakpoint prefixes**: `md:`, `lg:` for different screen sizes
+- **Grid system**: CSS Grid with responsive columns
+
+**State-based Styling:**
+```javascript
+className={`px-3 py-1 rounded-full text-xs font-medium ${getDifficultyColor(recipe.difficulty)}`}
+```
+- **Template literals**: Combine static and dynamic classes
+- **Conditional classes**: Different styles based on state
+- **Utility composition**: Multiple utilities for complete styling
+
+---
+
+## 🔄 React Hooks Deep Dive
+
+### useState vs useReducer Decision Matrix
+
+**Use useState when:**
+- Simple state (strings, numbers, booleans)
+- Independent state pieces
+- Direct state updates
+- Component-level state
+
+**Use useReducer when:**
+- Complex state objects
+- Related state pieces
+- State depends on previous state
+- Multiple ways to update same state
+
+### useEffect Patterns
+
+**Dependency Arrays:**
+```javascript
+// Run once on mount
+useEffect(() => {
+  loadPersistedData();
+}, []);
+
+// Run when specific value changes
+useEffect(() => {
+  localStorage.setItem('recipes', JSON.stringify(state.recipes));
+}, [state.recipes]);
+
+// Run on every render (usually avoid)
+useEffect(() => {
+  console.log('Component rendered');
+});
+```
+
+**Cleanup Functions:**
+```javascript
+useEffect(() => {
+  const timer = setInterval(() => {
+    // Do something
+  }, 1000);
+
+  return () => clearInterval(timer);  // Cleanup
+}, []);
+```
+
+### Custom Hooks (Future Enhancement)
+
+**Example Custom Hook:**
+```javascript
+// hooks/useLocalStorage.js
+const useLocalStorage = (key, initialValue) => {
+  const [storedValue, setStoredValue] = useState(() => {
+    try {
+      const item = window.localStorage.getItem(key);
+      return item ? JSON.parse(item) : initialValue;
+    } catch (error) {
+      return initialValue;
+    }
+  });
+
+  const setValue = (value) => {
+    try {
+      setStoredValue(value);
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  return [storedValue, setValue];
+};
+```
+
+---
+
+## 🚀 Performance Considerations
+
+### React.memo (Future Enhancement)
+```javascript
+const RecipeCard = React.memo(({ recipe, showFavoriteButton, compact }) => {
+  // Component implementation
+});
+```
+- **When to use**: Components that render frequently with same props
+- **When not to use**: Components that always get new props
+
+### useCallback and useMemo (Future Enhancement)
+```javascript
+const memoizedCallback = useCallback(() => {
+  doSomething(a, b);
+}, [a, b]);
+
+const expensiveValue = useMemo(() => {
+  return computeExpensiveValue(props.items);
+}, [props.items]);
+```
+
+### Bundle Size Optimization
+- **Tailwind purging**: Only includes used classes
+- **Component lazy loading**: `React.lazy()` for route-based splitting
+- **API call deduplication**: Prevent duplicate requests
+
+---
+
+## 🔐 Security Considerations
+
+### API Key Exposure
+```javascript
+// ❌ In production, this exposes API key to users
+const API_KEY = import.meta.env.VITE_CLAUDE_API_KEY;
+
+// ✅ Production solution: Backend proxy
+// Frontend makes requests to your backend
+// Backend makes requests to Anthropic with secure API key
+```
+
+### Input Sanitization
+```javascript
+// Clean user input before sending to API
+const ingredients = formData.ingredients
+  .split(',')
+  .map(ingredient => ingredient.trim())
+  .filter(ingredient => ingredient.length > 0);
+```
+
+### Error Information Exposure
+```javascript
+// ❌ Don't expose internal errors to users
+catch (error) {
+  setError(error.stack); // Exposes internal info
+}
+
+// ✅ Provide user-friendly messages
+catch (error) {
+  setError('Unable to generate recipe. Please try again.');
+  console.error(error); // Log for developers
+}
+```
+
+---
+
+## 🧪 Testing Strategy (Future Enhancement)
+
+### Component Testing with React Testing Library
+```javascript
+import { render, screen, fireEvent } from '@testing-library/react';
+import { AppProvider } from '../contexts/AppContext';
+import RecipeForm from '../components/recipe/RecipeForm';
+
+test('submits form with ingredients', async () => {
+  render(
+    <AppProvider>
+      <RecipeForm />
+    </AppProvider>
+  );
+  
+  fireEvent.change(screen.getByLabelText('Ingredients'), {
+    target: { value: 'chicken, rice, broccoli' }
+  });
+  
+  fireEvent.click(screen.getByRole('button', { name: /generate recipe/i }));
+  
+  expect(screen.getByText('Generating your recipe...')).toBeInTheDocument();
+});
+```
+
+### Service Testing
+```javascript
+// Mock fetch for testing
+global.fetch = jest.fn();
+
+test('generateRecipe handles API errors', async () => {
+  fetch.mockRejectedValueOnce(new Error('Network error'));
+  
+  await expect(
+    generateRecipe(['chicken', 'rice'])
+  ).rejects.toThrow('Network error occurred while generating recipe');
+});
+```
+
+---
+
+## 📈 Future Enhancements
+
+### TypeScript Migration
+- Add type safety to props and state
+- Better IDE support and autocomplete
+- Catch errors at compile time
+
+### Advanced State Management
+- Consider Zustand for simpler global state
+- Add middleware for logging and dev tools
+- Implement optimistic updates
+
+### Performance Optimization
+- Add React.memo for expensive components
+- Implement virtual scrolling for large recipe lists
+- Add service worker for offline functionality
+
+### User Experience
+- Add animations with Framer Motion
+- Implement infinite scroll for recipes
+- Add keyboard navigation support
+
+---
+
+## 💡 Key Takeaways for React Beginners
+
+1. **Think in Components**: Break UI into reusable pieces
+2. **Data Flows Down, Events Flow Up**: Props down, callbacks up
+3. **State Ownership**: Keep state as close to where it's used as possible
+4. **Immutable Updates**: Always create new objects/arrays, don't mutate
+5. **useEffect Dependencies**: Always include dependencies that are used inside
+6. **Custom Hooks**: Extract reusable stateful logic
+7. **Context for Global State**: Use for data that many components need
+8. **Error Boundaries**: Handle errors gracefully
+9. **Performance Later**: Focus on correctness first, optimize later
+10. **Read the Docs**: React docs are excellent - use them!
+
+---
+
+This study guide covers the React patterns and architectural decisions made in building the Smart Recipe Generator. Each pattern was chosen for specific reasons related to maintainability, scalability, and developer experience.
+</file>
+
+<file path="tailwind.config.js">
+/** @type {import('tailwindcss').Config} */
+</file>
+
+<file path="src/services/claudeApi.js">
+class ClaudeApiError extends Error {
+⋮----
+export const generateRecipe = async (ingredients, preferences = {}) => {
+// Try to use cookbook context first
+⋮----
+return await generateRecipeWithCookbookContext(ingredients, preferences);
+⋮----
+console.warn('Falling back to standard recipe generation:', error.message);
+// Fall back to standard generation
+return await generateRecipeStandard(ingredients, preferences);
+⋮----
+export const generateRecipeStandard = async (ingredients, preferences = {}) => {
+⋮----
+throw new ClaudeApiError('Claude API key is not configured', 401);
+⋮----
+const prompt = `Create a detailed recipe using these ingredients: ${ingredients.join(', ')}.
+⋮----
+- Dietary restrictions: ${dietaryRestrictions.length > 0 ? dietaryRestrictions.join(', ') : 'None'}
+⋮----
+const response = await fetch(CLAUDE_API_URL, {
+⋮----
+body: JSON.stringify({
+⋮----
+const errorData = await response.json().catch(() => ({}));
+throw new ClaudeApiError(
+⋮----
+const data = await response.json();
+⋮----
+// Extract JSON from the response
+const jsonMatch = recipeText.match(/\{[\s\S]*\}/);
+⋮----
+throw new ClaudeApiError('Invalid response format from Claude API', 422);
+⋮----
+return JSON.parse(jsonMatch[0]);
+⋮----
+throw new ClaudeApiError('Failed to parse recipe response', 422);
+⋮----
+throw new ClaudeApiError('Network error occurred while generating recipe', 500);
+⋮----
+export const generateMealPlan = async (preferences = {}) => {
+⋮----
+- Cuisine preferences: ${cuisinePreferences.length > 0 ? cuisinePreferences.join(', ') : 'Varied'}
+⋮----
+const jsonMatch = planText.match(/\{[\s\S]*\}/);
+⋮----
+throw new ClaudeApiError('Failed to parse meal plan response', 422);
+⋮----
+throw new ClaudeApiError('Network error occurred while generating meal plan', 500);
+⋮----
+export const testApiConnection = async () => {
+⋮----
+throw new ClaudeApiError('Network error during API test', 500);
+</file>
+
+<file path="src/App.jsx">
+function AppContent() {
+const { state, dispatch } = useApp();
+const [apiStatus, setApiStatus] = useState(null);
+const [currentView, setCurrentView] = useState('home'); // 'home', 'generate', 'recipes', 'meal-plan', 'nutrition'
+⋮----
+const handleTestApi = async () => {
+dispatch({ type: 'SET_LOADING', payload: true });
+dispatch({ type: 'CLEAR_ERROR' });
+⋮----
+const result = await testApiConnection();
+setApiStatus(result);
+dispatch({ type: 'SET_LOADING', payload: false });
+⋮----
+dispatch({ type: 'SET_ERROR', payload: error.message });
+setApiStatus({ success: false, message: error.message });
+⋮----
+const renderContent = () => {
+⋮----
+onClick={() => setCurrentView('home')}
+⋮----
+const now = new Date();
+const sunday = new Date(now);
+sunday.setDate(now.getDate() - now.getDay());
+sunday.setHours(0, 0, 0, 0);
+⋮----
+// Home view
+⋮----
+{/* Main Action Buttons */}
+⋮----
+onClick={() => setCurrentView('generate')}
+⋮----
+onClick={() => setCurrentView('recipes')}
+⋮----
+{/* Meal Planning Actions */}
+⋮----
+onClick={() => setCurrentView('meal-plan')}
+⋮----
+{Object.keys(state.mealPlan.meals).length > 0 && (
+⋮----
+{Object.values(state.mealPlan.meals).reduce((total, dayMeals) => {
+return total + Object.values(dayMeals).filter(meal => meal !== null).length;
+⋮----
+onClick={() => setCurrentView('nutrition')}
+⋮----
+{/* API Connection Test */}
+⋮----
+{/* Feature Overview */}
+⋮----
+{/* Development Progress */}
+⋮----
+{renderContent()}
+⋮----
+function App() {
+</file>
+
+<file path="claude_changelog.md">
+# Smart Recipe Generator - Claude Changelog
+
+This file tracks all changes made to the Smart Recipe Generator project during development with Claude.
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - package.json, vite.config.js, index.html
+**Description**: Initialized React project with Vite, set up basic project structure and dependencies
+**Impact**: Foundation of the project established with modern React development setup
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - tailwind.config.js, postcss.config.js
+**Description**: Set up Tailwind CSS configuration with custom color palette for primary and secondary colors
+**Impact**: Provides utility-first CSS framework for responsive design
+
+---
+
+## [2025-08-04] - [18:06]
+### Modified - src/index.css
+**Description**: Replaced default Vite CSS with Tailwind directives (@tailwind base, components, utilities)
+**Impact**: Enables Tailwind CSS classes throughout the application
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - Directory Structure
+**Description**: Created organized folder structure: components (common, recipe, meal-planning, social), contexts, hooks, services, utils, pages
+**Impact**: Establishes scalable project architecture for feature organization
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - src/services/claudeApi.js
+**Description**: Implemented Claude API integration service with functions for recipe generation, meal planning, and API testing. Includes comprehensive error handling and JSON response parsing.
+**Impact**: Core AI functionality for generating recipes and meal plans, foundation for the app's main features
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - src/contexts/AppContext.jsx
+**Description**: Implemented comprehensive global state management with React Context and useReducer. Includes state for recipes, meal planning, shopping lists, user preferences, and UI state. Added localStorage persistence.
+**Impact**: Centralized state management enabling data sharing across components and persistent user experience
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - .env
+**Description**: Set up environment variables for Claude API key and application configuration
+**Impact**: Secure API key management and configurable application settings
+
+---
+
+## [2025-08-04] - [18:06]
+### Modified - .gitignore
+**Description**: Added environment variable files to gitignore to prevent API keys from being committed
+**Impact**: Enhanced security by preventing sensitive information from being version controlled
+
+---
+
+## [2025-08-04] - [18:06]
+### Created - claude_changelog.md
+**Description**: Created this changelog file to track all project changes and development progress
+**Impact**: Provides detailed development history and change tracking for the project
+
+---
+
+## [2025-08-04] - [18:30]
+### Created - src/components/recipe/RecipeForm.jsx
+**Description**: Comprehensive recipe generation form with ingredient input, dietary restrictions, cuisine preferences, cooking time, servings, and difficulty selection. Includes form validation and error handling.
+**Impact**: Core user interface for recipe generation with rich customization options
+
+---
+
+## [2025-08-04] - [18:32]
+### Created - src/components/recipe/RecipeCard.jsx
+**Description**: Flexible recipe display component with both compact and full view modes. Features ingredient lists, cooking instructions, nutritional information, favorites functionality, and responsive design.
+**Impact**: Beautiful recipe presentation with interactive features and reusable design patterns
+
+---
+
+## [2025-08-04] - [18:34]
+### Created - src/components/recipe/RecipeDisplay.jsx
+**Description**: Recipe collection manager displaying latest recipe, recent recipes, favorites, and user statistics. Handles empty states and provides recipe journey insights.
+**Impact**: Centralized recipe viewing experience with organizational features
+
+---
+
+## [2025-08-04] - [18:35]
+### Created - src/components/common/LoadingSpinner.jsx
+**Description**: Reusable loading spinner component with configurable sizes and custom text. Provides consistent loading states across the application.
+**Impact**: Improved user experience during async operations with visual feedback
+
+---
+
+## [2025-08-04] - [18:38]
+### Modified - src/App.jsx
+**Description**: Complete app restructure with multi-view navigation (home, generate, recipes). Added recipe generation workflow integration, enhanced UI with action buttons, and progress tracking.
+**Impact**: Transforms app from simple landing page to fully functional recipe generation application
+
+---
+
+## [2025-08-04] - [18:40]
+### Fixed - src/contexts/AppContext.jsx
+**Description**: Resolved variable naming conflict in meal planning reducer by renaming destructured recipe variable to mealRecipe in ADD_MEAL_TO_PLAN action.
+**Impact**: Prevents JavaScript compilation errors and ensures proper state management
+
+---
+
+## [2025-08-04] - [18:42]
+### Fixed - vite.config.js and src/services/claudeApi.js
+**Description**: Added Vite proxy configuration to handle CORS issues and included required 'anthropic-dangerous-direct-browser-access' header for Anthropic API browser requests.
+**Impact**: Enables successful API communication from browser, resolving CORS restrictions
+
+---
+
+## [2025-08-04] - [18:45]
+### Created - STUDY_GUIDE.md
+**Description**: Comprehensive React learning guide documenting all architectural decisions, patterns, and implementation details. Covers React Context, useReducer, API integration, form handling, component design, and advanced patterns.
+**Impact**: Educational resource for React beginners explaining why each approach was chosen and how React patterns work in practice
+
+---
+</file>
+
+<file path="README.md">
+# Smart Recipe Generator & Meal Planner
+
+An AI-powered React application that generates personalized recipes, creates meal plans, and manages shopping lists using Claude AI.
+
+## Features
+
+### 🍳 AI Recipe Generation
+- Generate recipes based on available ingredients
+- Customize by dietary restrictions, cuisine type, and cooking time
+- Get detailed nutritional information and cooking tips
+
+### 📅 Meal Planning
+- Create weekly meal plans with drag-and-drop interface
+- Nutritional overview and meal tracking
+- Save and reuse meal plans
+
+### 🛒 Smart Shopping Lists
+- Auto-generate shopping lists from meal plans
+- Categorized ingredients with quantity consolidation
+- Check-off functionality and export options
+
+### 👤 User Features
+- Personal recipe collection and favorites
+- Dietary preference profiles
+- Recipe rating and review system
+- Social sharing capabilities
+
+## Tech Stack
+
+- **Frontend**: React 18 with functional components and hooks
+- **Styling**: Tailwind CSS for responsive design
+- **State Management**: React Context API + useReducer
+- **AI Integration**: Anthropic Claude API
+- **Build Tool**: Vite
+- **Data Persistence**: localStorage (expandable to backend)
+
+## Getting Started
+
+### Prerequisites
+- Node.js (v18.16.0 or higher)
+- npm or yarn
+- Anthropic Claude API key
+
+### Installation
+
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd smart-recipe-gen
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Set up environment variables:
+```bash
+cp .env.example .env
+```
+Add your Claude API key to `.env`:
+```
+VITE_CLAUDE_API_KEY=your_api_key_here
+```
+
+4. Start the development server:
+```bash
+npm run dev
+```
+
+## Project Structure
+
+```
+src/
+├── components/
+│   ├── common/          # Reusable UI components
+│   ├── recipe/          # Recipe-specific components
+│   ├── meal-planning/   # Meal planning components
+│   └── social/          # Social features
+├── contexts/            # React Context providers
+├── hooks/               # Custom React hooks
+├── services/            # API integration services
+├── utils/               # Utility functions
+└── pages/               # Page components
+```
+
+## API Integration
+
+This app integrates with the Anthropic Claude API for:
+- Recipe generation based on ingredients and preferences
+- Meal plan creation with dietary considerations
+- Nutritional analysis and cooking suggestions
+
+## Development Phases
+
+- [x] **Phase 1**: Project setup and foundation
+- [ ] **Phase 2**: Recipe generation core functionality
+- [ ] **Phase 3**: Meal planning system
+- [ ] **Phase 4**: Shopping list generator
+- [ ] **Phase 5**: User features and data management
+- [ ] **Phase 6**: Social features
+- [ ] **Phase 7**: UI/UX polish and responsive design
+- [ ] **Phase 8**: Testing and documentation
+
+## Scripts
+
+```bash
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run preview      # Preview production build
+npm run lint         # Run ESLint
+```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Changelog
+
+See [claude_changelog.md](./claude_changelog.md) for detailed development history.
+</file>
+
+<file path="vite.config.js">
+// https://vite.dev/config/
+export default defineConfig({
+plugins: [react()],
+⋮----
+rewrite: (path) => path.replace(/^\/api\/anthropic/, '')
+</file>
+
+</files>

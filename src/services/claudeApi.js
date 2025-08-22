@@ -10,6 +10,18 @@ class ClaudeApiError extends Error {
 }
 
 export const generateRecipe = async (ingredients, preferences = {}) => {
+  // Try to use cookbook context first
+  try {
+    const { generateRecipeWithCookbookContext } = await import('./cookbookApi.js');
+    return await generateRecipeWithCookbookContext(ingredients, preferences);
+  } catch (error) {
+    console.warn('Falling back to standard recipe generation:', error.message);
+    // Fall back to standard generation
+    return await generateRecipeStandard(ingredients, preferences);
+  }
+};
+
+export const generateRecipeStandard = async (ingredients, preferences = {}) => {
   if (!API_KEY) {
     throw new ClaudeApiError('Claude API key is not configured', 401);
   }

@@ -195,12 +195,43 @@ const RecipeCard = ({ recipe, showFavoriteButton = true, compact = false }) => {
 
         {/* Tips */}
         {recipe.tips && (
-          <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+          <div className="mb-4 bg-amber-50 border border-amber-200 rounded-lg p-4">
             <h4 className="font-semibold text-amber-800 mb-2 flex items-center">
               <span className="mr-2">💡</span>
               Chef's Tips
             </h4>
             <p className="text-amber-700 text-sm">{recipe.tips}</p>
+          </div>
+        )}
+
+        {/* Cookbook Context (Debug Info) */}
+        {recipe.cookbookInspired && recipe.cookbookContext && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <h4 className="font-semibold text-blue-800 mb-2 flex items-center">
+              <span className="mr-2">📚</span>
+              Cookbook Inspiration
+            </h4>
+            <div className="text-blue-700 text-sm space-y-2">
+              <p>
+                <strong>Sources:</strong> {recipe.cookbookContext.sources ? recipe.cookbookContext.sources.join(', ') : 'Sample cookbooks'}
+              </p>
+              <p>
+                <strong>Relevant Recipes:</strong> {recipe.cookbookContext.relevantRecipes} similar recipes found
+              </p>
+              {recipe.cookbookContext.techniques && recipe.cookbookContext.techniques.length > 0 && (
+                <p>
+                  <strong>Cooking Techniques:</strong> {recipe.cookbookContext.techniques.join(', ')}
+                </p>
+              )}
+              {recipe.cookbookContext.flavors && recipe.cookbookContext.flavors.length > 0 && (
+                <p>
+                  <strong>Flavor Profiles:</strong> {recipe.cookbookContext.flavors.join(', ')}
+                </p>
+              )}
+              <p className="text-xs text-blue-600 italic mt-2">
+                This recipe was enhanced with knowledge from your cookbook collection
+              </p>
+            </div>
           </div>
         )}
       </div>

@@ -1,0 +1,39 @@
+{
+  "name": "cookbook-processor",
+  "version": "1.0.0",
+  "description": "PDF cookbook processing and vector storage system",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "process": "node src/processBooks.js",
+    "server": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "chromadb": "^1.8.1",
+    "compromise": "^14.10.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.1",
+    "express": "^4.18.2",
+    "fs-extra": "^11.2.0",
+    "natural": "^6.10.0",
+    "openai": "^4.28.0",
+    "path": "^0.12.7",
+    "pdf-parse": "^1.1.1",
+    "pdf-poppler": "^0.2.1",
+    "pdf2pic": "^2.2.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  },
+  "keywords": [
+    "cookbook",
+    "recipe",
+    "vector",
+    "rag",
+    "ai"
+  ],
+  "author": "Smart Recipe Generator",
+  "license": "MIT"
+}
